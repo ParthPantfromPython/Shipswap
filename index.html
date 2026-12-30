@@ -3,291 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f6ef">
-  <meta name="description" content="ShipSwap helps creators trade skills, find complementary collaborators, and ship meaningful projects together — without a cash-first mindset.">
-  <title>ShipSwap — Trade skills. Ship together.</title>
+  <meta name="theme-color" content="#101f2b">
+  <meta name="description" content="Have an idea? Find the people to build it with. Ship Swap connects young builders through complementary skills, shared contribution, and real projects.">
+  <title>Ship Swap — Ideas are better when they ship together.</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="announcement">
-    <span class="announcement-dot"></span>
-    A more generous way to make things. <a href="#how-it-works">See how it works <span aria-hidden="true">↗</span></a>
-  </div>
-
-  <header class="site-header">
+  <div class="topline"><span class="topline-star">✳</span> A harbor for ideas, skills, and the people who make things happen. <a href="#how-it-works">Discover the flow <span>↗</span></a></div>
+  <header class="site-header" id="siteHeader">
     <div class="nav-shell">
-      <a class="brand" href="#" aria-label="ShipSwap home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 42 42" fill="none">
-            <path d="M8 12.5 21 5l13 7.5v8L21 28l-13-7.5v-8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="m8 21 13 7.5L34 21M21 28.5V37M13.7 9.2 27 16.8v7.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="m27 16.8 7-4.3" stroke="#c8f36b" stroke-width="3" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <span>ship<span class="brand-swap">swap</span><sup>®</sup></span>
+      <a class="brand" href="#" data-home aria-label="Ship Swap home">
+        <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 44 44" fill="none"><path d="M7 29.5 22 36l15-6.5-5-17.8L22 5 12 11.7 7 29.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.7 22 18l10-6.3M22 18v18M7 29.5l15-11.5 15 12M16 8.9l6 9.1 6-9.1" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m32 11.5 5-1.2-1.4 5" stroke="#f3a77f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="brand-name">ship<span>swap</span><sup>®</sup></span>
       </a>
-
-      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav">
-        <span></span><span></span>
-      </button>
-
+      <button class="nav-toggle" id="navToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><i></i><i></i></button>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-        <a href="#how-it-works">How it works</a>
-        <a href="#swap-board">Explore swaps</a>
-        <a href="#why-swap">Why ShipSwap</a>
+        <a href="#ships">Explore Ships</a><a href="#how-it-works">How It Works</a><a href="#skill-swap">Skill Swap</a>
       </nav>
-
-      <div class="nav-actions">
-        <a class="nav-login" href="#swap-board">Browse opportunities</a>
-        <button class="button button-dark button-small" data-open-profile>Build your swap card <span aria-hidden="true">↗</span></button>
-      </div>
+      <div class="nav-right"><a class="nav-link" href="#proof">The Ship Profile</a><button class="button button-dark button-nav" data-start>Start Building <span>↗</span></button></div>
     </div>
   </header>
 
-  <main>
-    <section class="hero section-wrap">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span> THE COLLABORATION ECONOMY</div>
-        <h1>Good work<br>isn't made <em>alone.</em></h1>
-        <p class="hero-lede">You bring a skill. Someone else brings the missing piece. Together, you make something neither of you could ship solo.</p>
-        <div class="hero-actions">
-          <button class="button button-lime" data-open-profile>Find your skill match <span aria-hidden="true">↗</span></button>
-          <a class="button button-outline" href="#swap-board">Explore the swap board <span aria-hidden="true">↓</span></a>
-        </div>
-        <div class="hero-note">
-          <div class="mini-avatars" aria-hidden="true">
-            <span class="mini-avatar avatar-a">J</span><span class="mini-avatar avatar-b">M</span><span class="mini-avatar avatar-c">A</span><span class="mini-avatar avatar-d">+</span>
-          </div>
-          <span><strong>Built on reciprocity.</strong> Not invoices, follower counts, or cold pitches.</span>
-        </div>
+  <main id="landingView">
+    <section class="hero section-shell">
+      <div class="hero-content">
+        <div class="eyebrow"><span class="eyebrow-mark"></span> YOUR IDEA DESERVES A CREW</div>
+        <h1>Ideas are better<br>when they <em>ship</em><br><span class="hero-together">together<span class="hero-period">.</span></span></h1>
+        <p class="hero-description">Have an idea? Find the people to build it with. Swap skills, meet complementary builders, and turn the thing in your head into something the world can use.</p>
+        <div class="hero-actions"><button class="button button-coral" data-start>Start Building <span>↗</span></button><a class="button button-quiet" href="#ships">Explore Ships <span>↓</span></a></div>
+        <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><span class="face face-a">A</span><span class="face face-b">J</span><span class="face face-c">M</span><span class="face face-d">+</span></div><div><strong>Made for the curious and the doers.</strong><small>Not a job board. A place to build together.</small></div></div>
       </div>
-
-      <div class="hero-art" aria-label="Illustration of two creators exchanging complementary skills">
-        <div class="art-orbit orbit-one"></div>
-        <div class="art-orbit orbit-two"></div>
-        <div class="art-spark spark-one">✳</div>
-        <div class="art-spark spark-two">✳</div>
-        <div class="art-label label-top"><span class="tiny-dot"></span> A GOOD MATCH</div>
-        <div class="match-card">
-          <div class="match-card-top">
-            <span class="match-kicker">THE SWAP</span>
-            <span class="match-pill">100% skill-powered</span>
-          </div>
-          <div class="match-person">
-            <div class="person-avatar person-design">N</div>
-            <div class="person-text"><strong>Nina Park</strong><span>Brand designer</span></div>
-            <span class="offer-arrow">↗</span>
-            <span class="skill-token">Visual identity</span>
-          </div>
-          <div class="swap-connector"><span>⇄</span><i></i><small>COMPLEMENTARY SKILLS</small><i></i></div>
-          <div class="match-person">
-            <div class="person-avatar person-code">R</div>
-            <div class="person-text"><strong>Ravi Mehta</strong><span>Web developer</span></div>
-            <span class="offer-arrow">↗</span>
-            <span class="skill-token skill-token-blue">Landing page</span>
-          </div>
-          <div class="match-card-foot"><span class="check-mark">✓</span> A fair exchange. A shared launch.</div>
+      <div class="hero-visual" aria-label="Concept illustration showing an idea connecting people and becoming a shipped product">
+        <div class="visual-skyline skyline-one"></div><div class="visual-skyline skyline-two"></div>
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+        <div class="route-line route-one"></div><div class="route-line route-two"></div><div class="route-line route-three"></div>
+        <div class="flow-node node-idea"><span class="node-icon">✳</span><b>IDEA</b><small>the spark</small></div>
+        <div class="flow-node node-people"><span class="node-icon">◎</span><b>PEOPLE</b><small>your crew</small></div>
+        <div class="flow-node node-build"><span class="node-icon">⌘</span><b>BUILD</b><small>make it real</small></div>
+        <div class="ship-illustration">
+          <div class="ship-glow"></div><div class="ship-sail sail-back"></div><div class="ship-sail sail-front"></div><div class="ship-mast"></div><div class="ship-flag"></div><div class="ship-hull"></div><div class="ship-wake"></div>
+          <div class="ship-label"><span>04 / LAUNCHED</span><strong>SHIP IT.</strong></div>
         </div>
-        <div class="floating-note note-left"><span class="note-icon">✦</span><span><strong>No cash required</strong><small>Just value for value</small></span></div>
-        <div class="floating-note note-right"><span class="note-icon note-icon-dark">↗</span><span><strong>From idea to shipped</strong><small>Make the thing real</small></span></div>
-        <div class="art-stamp">MAKE<br>MORE<br>TOGETHER<span>✳</span></div>
+        <div class="visual-caption caption-top"><i></i> FROM “WHAT IF?” TO “WE DID IT.”</div><div class="visual-caption caption-bottom">A LITTLE LESS SOLO. A LOT MORE POSSIBLE.</div>
+        <span class="visual-star star-a">✳</span><span class="visual-star star-b">✦</span><span class="visual-star star-c">·</span>
       </div>
-      <div class="hero-bottomline"><span>01 / A BETTER WAY TO BUILD</span><span>INDEPENDENT BY NATURE. BETTER TOGETHER.</span></div>
+      <div class="hero-footerline"><span>IDEA <b>→</b> PEOPLE <b>→</b> BUILD <b>→</b> SHIP</span><span>GOOD IDEAS FIND THEIR CREW HERE.</span></div>
     </section>
 
-    <section class="principles-strip" id="why-swap">
-      <div class="principle"><span class="principle-icon">↗</span><span><strong>Trade value, not money</strong><small>Your skills are your currency.</small></span></div>
-      <div class="principle"><span class="principle-icon principle-icon-outline">◎</span><span><strong>Find your missing piece</strong><small>Meet people who make you better.</small></span></div>
-      <div class="principle"><span class="principle-icon">✳</span><span><strong>Ship something real</strong><small>Turn good intentions into work.</small></span></div>
-    </section>
+    <section class="ticker" aria-label="Ship Swap principles"><div class="ticker-track"><span>CONTRIBUTION IS THE CURRENCY</span><i>✳</i><span>BUILD SOMETHING REAL</span><i>✳</i><span>COMPLEMENTARY SKILLS</span><i>✳</i><span>PROOF, NOT POPULARITY</span><i>✳</i><span>CONTRIBUTION IS THE CURRENCY</span><i>✳</i><span>BUILD SOMETHING REAL</span><i>✳</i><span>COMPLEMENTARY SKILLS</span><i>✳</i><span>PROOF, NOT POPULARITY</span><i>✳</i></div></section>
 
-    <section class="section section-how section-wrap" id="how-it-works">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow"><span class="eyebrow-line"></span> THE PLAYBOOK</div>
-          <h2>Three moves.<br><em>One shared win.</em></h2>
-        </div>
-        <p class="section-intro">ShipSwap makes collaboration intentional. No awkward asks, no vague promises — just a clear exchange and a reason to build.</p>
-      </div>
-
-      <div class="steps-grid">
-        <article class="step-card">
-          <div class="step-top"><span class="step-number">01</span><span class="step-doodle">✳</span></div>
-          <div class="step-visual visual-profile">
-            <div class="profile-sheet">
-              <div class="sheet-avatar">Y</div><span class="sheet-line line-long"></span><span class="sheet-line line-short"></span>
-              <div class="sheet-tags"><i>UX design</i><i>Prototyping</i></div>
-              <div class="sheet-exchange"><span> I CAN OFFER </span><b>Design a product flow</b></div>
-              <div class="sheet-exchange sheet-want"><span> I'M LOOKING FOR </span><b>Frontend development</b></div>
-            </div>
-          </div>
-          <h3>Show what you bring.</h3>
-          <p>Make a simple swap card. Say what you're great at, what you need, and what you're excited to build.</p>
-          <span class="step-link">START WITH YOUR SKILLS <span>↗</span></span>
-        </article>
-
-        <article class="step-card step-card-featured">
-          <div class="step-top"><span class="step-number">02</span><span class="step-doodle">↔</span></div>
-          <div class="step-visual visual-match">
-            <div class="match-bubble bubble-one">Design</div><div class="match-bubble bubble-two">Code</div>
-            <div class="match-bubble bubble-three">Strategy</div><div class="match-bubble bubble-four">Video</div>
-            <div class="match-center">⇄</div>
-            <div class="match-ring"></div>
-          </div>
-          <h3>Find your other half.</h3>
-          <p>Connect with makers whose strengths complement yours. A good match starts with mutual value.</p>
-          <span class="step-link">LOOK FOR COMPLEMENTARY SKILLS <span>↗</span></span>
-        </article>
-
-        <article class="step-card">
-          <div class="step-top"><span class="step-number">03</span><span class="step-doodle">↗</span></div>
-          <div class="step-visual visual-launch">
-            <div class="launch-window">
-              <div class="launch-window-head"><span></span><span></span><span></span><small>PROJECT / 001</small></div>
-              <div class="launch-title">MAKE IT<br><em>HAPPEN.</em></div>
-              <div class="launch-progress"><span></span></div>
-              <div class="launch-bottom"><b>READY TO SHIP</b><span>100%</span></div>
-            </div>
-            <span class="launch-star">✳</span>
-          </div>
-          <h3>Agree. Make. Ship.</h3>
-          <p>Set expectations, split the work fairly, and turn the collaboration into a finished project you can both be proud of.</p>
-          <span class="step-link">MAKE THE WORK COUNT <span>↗</span></span>
-        </article>
+    <section class="section section-how section-shell" id="how-it-works">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-mark"></span> THE VOYAGE</div><h2>Four steps from<br><em>idea to out there.</em></h2></div><p>Ship Swap is designed to move good ideas forward. Every project has a destination, every crew member has a role, and every contribution moves the ship.</p></div>
+      <div class="journey-grid">
+        <article class="journey-card"><div class="journey-number">01 <span>THE SPARK</span></div><div class="journey-art art-spark"><div class="spark-core">✳</div><span class="spark-orbit"></span><span class="spark-dot dot-one"></span><span class="spark-dot dot-two"></span></div><h3>Post an idea.</h3><p>Give your idea a name, a clear goal, and a direction. Big vision welcome. A first step is even better.</p><span class="journey-tag">IDEA → A CLEAR DESTINATION</span></article>
+        <article class="journey-card"><div class="journey-number">02 <span>THE CREW</span></div><div class="journey-art art-crew"><div class="crew-person cp-one">D</div><div class="crew-person cp-two">C</div><div class="crew-person cp-three">W</div><div class="crew-person cp-four">+</div><div class="crew-loop">✳</div></div><h3>Find your people.</h3><p>Meet people whose skills, availability, and working style complement what your Ship needs.</p><span class="journey-tag">PEOPLE → THE RIGHT CREW</span></article>
+        <article class="journey-card"><div class="journey-number">03 <span>THE WORK</span></div><div class="journey-art art-build"><div class="build-window"><div class="window-dots"><i></i><i></i><i></i></div><span class="build-lines line-one"></span><span class="build-lines line-two"></span><span class="build-block"></span><span class="build-lines line-three"></span></div><span class="build-spark">✦</span></div><h3>Build together.</h3><p>Agree on roles and contributions. Share progress, exchange skills, and make the work visible.</p><span class="journey-tag">BUILD → SHARED MOMENTUM</span></article>
+        <article class="journey-card journey-card-last"><div class="journey-number">04 <span>THE LAUNCH</span></div><div class="journey-art art-ship"><div class="mini-ship"><span></span><i></i><b></b></div><div class="launch-rays">✳</div><div class="launch-wave"></div></div><h3>Ship it.</h3><p>Finish the thing. Celebrate what each person contributed. Add real proof of work to your Ship Profile.</p><span class="journey-tag">SHIP → SOMETHING REAL</span></article>
       </div>
     </section>
 
-    <section class="swap-board-section" id="swap-board">
-      <div class="section-wrap">
-        <div class="board-heading">
-          <div>
-            <div class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> THE SWAP BOARD</div>
-            <h2>Good people.<br><em>Great combinations.</em></h2>
-          </div>
-          <div class="board-side">
-            <p>Explore example opportunities and get a feel for the kinds of exchanges that can happen here.</p>
-            <span class="demo-label"><i></i> SAMPLE OPPORTUNITIES — NOT LIVE MEMBER LISTINGS</span>
-          </div>
-        </div>
-
-        <div class="board-controls">
-          <div class="filter-tabs" role="group" aria-label="Filter sample opportunities">
-            <button class="filter-tab is-active" data-filter="all" aria-pressed="true">All swaps <span>03</span></button>
-            <button class="filter-tab" data-filter="design" aria-pressed="false">Design</button>
-            <button class="filter-tab" data-filter="development" aria-pressed="false">Development</button>
-            <button class="filter-tab" data-filter="content" aria-pressed="false">Content</button>
-          </div>
-          <label class="search-box">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-            <input id="swapSearch" type="search" placeholder="Search a skill or project..." aria-label="Search sample opportunities">
-            <kbd>⌕</kbd>
-          </label>
-        </div>
-
-        <div class="swap-grid" id="swapGrid">
-          <article class="swap-card" data-category="design" data-search="brand identity visual design saas landing page frontend development">
-            <div class="swap-card-top"><span class="listing-type">DESIGN × DEVELOPMENT</span><span class="listing-number">EXAMPLE / 01</span></div>
-            <div class="listing-people">
-              <span class="listing-avatar avatar-nina">N</span><span class="listing-plus">+</span><span class="listing-avatar avatar-ravi">R</span>
-              <span class="listing-match">A complementary duo</span>
-            </div>
-            <h3>Give a new idea<br>a strong first impression.</h3>
-            <p class="listing-description">A founder has the product. Pair brand direction with frontend craft to make the first launch page feel real.</p>
-            <div class="swap-divider"></div>
-            <div class="exchange-row"><span class="exchange-label">NEED</span><strong>Brand identity + visual direction</strong></div>
-            <div class="exchange-row"><span class="exchange-label">OFFER</span><strong>Responsive landing page build</strong></div>
-            <div class="swap-card-bottom"><span class="project-tag">EARLY-STAGE SAAS</span><button class="text-link" data-project="brand">View example <span>↗</span></button></div>
+    <section class="ships-section" id="ships">
+      <div class="section-shell ships-inner">
+        <div class="section-heading ships-heading"><div><div class="eyebrow eyebrow-light"><span class="eyebrow-mark"></span> OPEN WATERS</div><h2>Every great Ship<br>needs a <em>crew.</em></h2></div><div class="ships-heading-side"><p>Take a look at the kind of projects taking shape. Find a role where your skills can make a difference.</p><span class="demo-note"><i></i> CONCEPT SHIPS · SAMPLE DATA</span></div></div>
+        <div class="ship-filters" role="group" aria-label="Filter example Ships"><button class="ship-filter active" data-ship-filter="all" aria-pressed="true">All Ships <span>04</span></button><button class="ship-filter" data-ship-filter="technology" aria-pressed="false">Technology</button><button class="ship-filter" data-ship-filter="creative" aria-pressed="false">Creative</button><button class="ship-filter" data-ship-filter="impact" aria-pressed="false">Social impact</button></div>
+        <div class="ships-grid" id="shipsGrid">
+          <article class="ship-card" data-ship-category="technology" data-ship-skills="frontend development ui design ai ml product management">
+            <div class="ship-card-top"><span class="ship-kind"><i class="kind-dot kind-blue"></i> PRODUCT / TECHNOLOGY</span><span class="ship-stage">01 — EXAMPLE</span></div>
+            <div class="ship-art ship-art-ai"><div class="ai-orbit ai-orbit-a"></div><div class="ai-orbit ai-orbit-b"></div><div class="ai-core">✳</div><span class="art-code code-one">01</span><span class="art-code code-two">IDEA → AI</span></div>
+            <div class="ship-card-title-row"><div><h3>StudySidekick</h3><p>Make studying feel less like going solo.</p></div><span class="stage-pill stage-concept">CONCEPT</span></div>
+            <div class="ship-progress-label"><span>SHIP PROGRESS</span><strong>25%</strong></div><div class="progress-track"><i style="width:25%"></i></div>
+            <div class="ship-meta"><span><i class="meta-icon">◎</i> 2 / 5 crew</span><span><i class="meta-icon">◷</i> 3–7 hrs / week</span></div>
+            <div class="needed-roles"><span>LOOKING FOR</span><div><i>Frontend developer</i><i>UI designer</i><i>AI / ML</i></div></div>
+            <div class="ship-match-row"><span class="match-indicator">SKILLS NEEDED <b>3 ROLES</b></span><button class="ship-detail-button" data-ship="studysidekick">Explore Ship ↗</button></div>
           </article>
-
-          <article class="swap-card swap-card-highlight" data-category="content" data-search="motion video content launch explainer editing ux research mobile app">
-            <div class="swap-card-top"><span class="listing-type">CONTENT × PRODUCT</span><span class="listing-number">EXAMPLE / 02</span></div>
-            <div class="listing-people">
-              <span class="listing-avatar avatar-amy">A</span><span class="listing-plus">+</span><span class="listing-avatar avatar-jo">J</span>
-              <span class="listing-match">A complementary duo</span>
-            </div>
-            <h3>Make the launch<br>impossible to ignore.</h3>
-            <p class="listing-description">A product builder needs a short launch film. A creator wants a real product story for their portfolio.</p>
-            <div class="swap-divider"></div>
-            <div class="exchange-row"><span class="exchange-label">NEED</span><strong>Motion design + short-form video</strong></div>
-            <div class="exchange-row"><span class="exchange-label">OFFER</span><strong>Product access + UX research</strong></div>
-            <div class="swap-card-bottom"><span class="project-tag">MOBILE APP</span><button class="text-link" data-project="launch">View example <span>↗</span></button></div>
+          <article class="ship-card ship-card-accent" data-ship-category="creative" data-ship-skills="video editing motion graphics storytelling branding marketing">
+            <div class="ship-card-top"><span class="ship-kind"><i class="kind-dot kind-coral"></i> CREATIVE / MEDIA</span><span class="ship-stage">02 — EXAMPLE</span></div>
+            <div class="ship-art ship-art-frame"><div class="frame-sun"></div><div class="frame-card frame-a">STORY</div><div class="frame-card frame-b">IN<br>MOTION</div><div class="frame-star">✳</div><span class="frame-caption">PLAY / MAKE / SHARE</span></div>
+            <div class="ship-card-title-row"><div><h3>SmallFrame Studio</h3><p>Short films for stories worth telling.</p></div><span class="stage-pill stage-building">BUILDING</span></div>
+            <div class="ship-progress-label"><span>SHIP PROGRESS</span><strong>48%</strong></div><div class="progress-track"><i style="width:48%"></i></div>
+            <div class="ship-meta"><span><i class="meta-icon">◎</i> 3 / 4 crew</span><span><i class="meta-icon">◷</i> 7–15 hrs / week</span></div>
+            <div class="needed-roles"><span>LOOKING FOR</span><div><i>Video editor</i><i>Motion designer</i></div></div>
+            <div class="ship-match-row"><span class="match-indicator">SKILLS NEEDED <b>2 ROLES</b></span><button class="ship-detail-button" data-ship="smallframe">Explore Ship ↗</button></div>
           </article>
-
-          <article class="swap-card" data-category="development" data-search="podcast creator website automation analytics copywriting editing content">
-            <div class="swap-card-top"><span class="listing-type">DEVELOPMENT × CONTENT</span><span class="listing-number">EXAMPLE / 03</span></div>
-            <div class="listing-people">
-              <span class="listing-avatar avatar-lee">L</span><span class="listing-plus">+</span><span class="listing-avatar avatar-sam">S</span>
-              <span class="listing-match">A complementary duo</span>
-            </div>
-            <h3>Turn a good show<br>into a growing system.</h3>
-            <p class="listing-description">A podcaster wants a home for every episode. A developer needs a content project with a clear audience.</p>
-            <div class="swap-divider"></div>
-            <div class="exchange-row"><span class="exchange-label">NEED</span><strong>Website + episode archive</strong></div>
-            <div class="exchange-row"><span class="exchange-label">OFFER</span><strong>Podcast editing + show notes</strong></div>
-            <div class="swap-card-bottom"><span class="project-tag">CREATOR TOOLS</span><button class="text-link" data-project="podcast">View example <span>↗</span></button></div>
+          <article class="ship-card" data-ship-category="impact" data-ship-skills="web development research ui ux community building">
+            <div class="ship-card-top"><span class="ship-kind"><i class="kind-dot kind-green"></i> COMMUNITY / IMPACT</span><span class="ship-stage">03 — EXAMPLE</span></div>
+            <div class="ship-art ship-art-green"><div class="green-map"><span class="map-path"></span><i class="map-pin pin-one"></i><i class="map-pin pin-two"></i><i class="map-pin pin-three"></i></div><span class="map-word">LOCAL<br>MATTERS</span><span class="map-sub">CONNECT THE DOTS</span></div>
+            <div class="ship-card-title-row"><div><h3>NeighbourNet</h3><p>Connect local helpers with local needs.</p></div><span class="stage-pill stage-concept">CONCEPT</span></div>
+            <div class="ship-progress-label"><span>SHIP PROGRESS</span><strong>12%</strong></div><div class="progress-track"><i style="width:12%"></i></div>
+            <div class="ship-meta"><span><i class="meta-icon">◎</i> 1 / 6 crew</span><span><i class="meta-icon">◷</i> Flexible</span></div>
+            <div class="needed-roles"><span>LOOKING FOR</span><div><i>Web developer</i><i>Researcher</i><i>Community</i></div></div>
+            <div class="ship-match-row"><span class="match-indicator">SKILLS NEEDED <b>3 ROLES</b></span><button class="ship-detail-button" data-ship="neighbournet">Explore Ship ↗</button></div>
+          </article>
+          <article class="ship-card" data-ship-category="technology" data-ship-skills="app development game development illustration sound design product management">
+            <div class="ship-card-top"><span class="ship-kind"><i class="kind-dot kind-purple"></i> GAMES / TECHNOLOGY</span><span class="ship-stage">04 — EXAMPLE</span></div>
+            <div class="ship-art ship-art-game"><div class="game-tile tile-a">✦</div><div class="game-tile tile-b">?</div><div class="game-tile tile-c">↗</div><div class="game-sun"></div><span class="game-label">A NEW WAY TO PLAY</span></div>
+            <div class="ship-card-title-row"><div><h3>Orbit Quest</h3><p>A tiny game with a big universe.</p></div><span class="stage-pill stage-building">BUILDING</span></div>
+            <div class="ship-progress-label"><span>SHIP PROGRESS</span><strong>63%</strong></div><div class="progress-track"><i style="width:63%"></i></div>
+            <div class="ship-meta"><span><i class="meta-icon">◎</i> 4 / 5 crew</span><span><i class="meta-icon">◷</i> 3–7 hrs / week</span></div>
+            <div class="needed-roles"><span>LOOKING FOR</span><div><i>Sound designer</i><i>Illustrator</i></div></div>
+            <div class="ship-match-row"><span class="match-indicator">SKILLS NEEDED <b>1 ROLE</b></span><button class="ship-detail-button" data-ship="orbitquest">Explore Ship ↗</button></div>
           </article>
         </div>
-        <div class="empty-state" id="emptyState" hidden>No example swaps match that search. Try another skill or category.</div>
-        <div class="board-footnote"><span>GOOD EXCHANGES START WITH CLEAR EXPECTATIONS.</span><button class="button button-lime button-small" data-open-profile>Post your own swap <span>↗</span></button></div>
+        <div class="ships-bottom"><span>THE BEST MATCH ISN'T THE MOST POPULAR. IT'S THE ONE THAT FITS.</span><button class="button button-outline-light" data-start>Find Ships for me <span>↗</span></button></div>
       </div>
     </section>
 
-    <section class="manifesto-section section-wrap">
-      <div class="manifesto-mark" aria-hidden="true">“</div>
-      <div class="manifesto-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span> A DIFFERENT DEFAULT</div>
-        <h2>Stop waiting for<br>a budget. <em>Start with<br>what you know.</em></h2>
-        <p>There are brilliant people with brilliant ideas who are one skill away from making them happen. ShipSwap is for the people who believe the right collaboration can be worth more than a transaction.</p>
-        <a href="#how-it-works" class="manifesto-link">THE SHIPSWAP WAY <span>↗</span></a>
-      </div>
-      <div class="manifesto-art">
-        <div class="manifesto-orbit orbit-a"></div><div class="manifesto-orbit orbit-b"></div>
-        <div class="manifesto-sun">S</div>
-        <span class="orbit-word word-a">IDEAS</span><span class="orbit-word word-b">SKILLS</span><span class="orbit-word word-c">PEOPLE</span><span class="orbit-word word-d">MOMENTUM</span>
-        <div class="manifesto-caption">BETTER<br>IN COMPANY.</div>
-      </div>
+    <section class="skill-section section-shell" id="skill-swap">
+      <div class="skill-illustration"><div class="skill-backdrop"></div><div class="swap-card-visual offer-visual"><span class="swap-visual-kicker">YOU BRING</span><div class="visual-big-icon">✎</div><strong>Design</strong><small>Make the idea feel real.</small></div><div class="swap-card-visual receive-visual"><span class="swap-visual-kicker">YOU GAIN</span><div class="visual-big-icon visual-icon-code">⌘</div><strong>Development</strong><small>Make the thing work.</small></div><div class="swap-middle">⇄</div><div class="skill-spark skill-spark-a">✳</div><div class="skill-spark skill-spark-b">✦</div><div class="skill-illustration-caption">VALUE GOES BOTH WAYS.</div></div>
+      <div class="skill-copy"><div class="eyebrow"><span class="eyebrow-mark"></span> THE SKILL SWAP</div><h2>Your skills are<br>your <em>currency.</em></h2><p>Help someone bring their project to life using what you're good at. In return, they bring their strengths to yours. No invoices. No awkward favours. Just a fair exchange between people who want to make things happen.</p><div class="skill-equation"><span>YOUR STRENGTH</span><b>+</b><span>THEIR STRENGTH</span><b>=</b><strong>SHARED PROGRESS</strong></div><button class="button button-dark" data-start>Find my skill match <span>↗</span></button></div>
     </section>
 
-    <section class="cta-section">
-      <div class="cta-inner section-wrap">
-        <div class="cta-spark">✳</div>
-        <div class="eyebrow eyebrow-light"><span class="eyebrow-line"></span> YOUR NEXT CHAPTER STARTS HERE</div>
-        <h2>What could you<br><em>ship together?</em></h2>
-        <p>Put your skills on the table. Find someone whose missing piece is exactly what you bring.</p>
-        <button class="button button-lime" data-open-profile>Build your swap card <span aria-hidden="true">↗</span></button>
-        <div class="cta-bottom"><span>NO CASH-FIRST CULTURE.</span><span>NO BUILDING ALONE.</span><span>JUST GOOD WORK, TOGETHER.</span></div>
-      </div>
-    </section>
+    <section class="proof-section" id="proof"><div class="section-shell proof-inner"><div class="proof-copy"><div class="eyebrow eyebrow-light"><span class="eyebrow-mark"></span> PROOF OF WORK, NOT HYPE</div><h2>Let your work<br><em>speak for you.</em></h2><p>Your Ship Profile grows with every real contribution. Not a follower score. Not a list of claims. A record of what you helped make, who you built with, and what made it out into the world.</p><button class="button button-coral" data-start>Build my Ship Profile <span>↗</span></button></div><div class="profile-preview"><div class="profile-preview-head"><span>YOUR SHIP PROFILE</span><span class="profile-status"><i></i> IN THE MAKING</span></div><div class="profile-preview-user"><div class="profile-big-avatar">Y</div><div><strong>Your name here</strong><small>Builder · Designer · Curious human</small><span class="profile-location">✳ Building in good company</span></div></div><div class="profile-stats"><div><strong>03</strong><span>PROJECTS JOINED</span></div><div><strong>02</strong><span>SHIPS CONTRIBUTED</span></div><div><strong>01</strong><span>PROJECT SHIPPED</span></div></div><div class="profile-contribution"><div class="contribution-title"><strong>Contribution trail</strong><span>REAL WORK, OVER TIME</span></div><div class="contribution-item"><i class="contribution-icon icon-design">✎</i><div><b>Designed the product experience</b><small>StudySidekick · UI / UX</small></div><span class="contribution-done">✓ SHIPPED</span></div><div class="contribution-item"><i class="contribution-icon icon-code">⌘</i><div><b>Built a responsive website</b><small>NeighbourNet · Frontend</small></div><span class="contribution-progress">IN PROGRESS</span></div></div><div class="profile-preview-foot"><span>REPUTATION IS EARNED BY CONTRIBUTING.</span><span>↗</span></div></div></div></section>
+
+    <section class="final-cta"><div class="final-cta-inner section-shell"><div class="cta-ship-mark">✳</div><div class="eyebrow eyebrow-light"><span class="eyebrow-mark"></span> THE WATER'S FINE</div><h2>Have an idea?<br>Find your <em>people.</em></h2><p>Start with what you know. Meet the people who bring what you're missing. Make something that matters.</p><button class="button button-coral" data-start>Start Building <span>↗</span></button><div class="cta-route">IDEA <b>→</b> PEOPLE <b>→</b> BUILD <b>→</b> SHIP</div></div></section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-main section-wrap">
-      <div class="footer-brand-col">
-        <a class="brand brand-footer" href="#">
-          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 42 42" fill="none"><path d="M8 12.5 21 5l13 7.5v8L21 28l-13-7.5v-8Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="m8 21 13 7.5L34 21M21 28.5V37M13.7 9.2 27 16.8v7.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m27 16.8 7-4.3" stroke="#c8f36b" stroke-width="3" stroke-linecap="round"/></svg></span>
-          <span>ship<span class="brand-swap">swap</span><sup>®</sup></span>
-        </a>
-        <p>Trade skills. Ship together.<br>Make good things happen.</p>
-      </div>
-      <div class="footer-links">
-        <div><span class="footer-label">EXPLORE</span><a href="#how-it-works">How it works</a><a href="#swap-board">Swap board</a><a href="#why-swap">Why ShipSwap</a></div>
-        <div><span class="footer-label">GET STARTED</span><button data-open-profile>Build your swap card</button><a href="#swap-board">Browse examples</a></div>
-        <div><span class="footer-label">THE PRINCIPLE</span><span>Value for value.</span><span>People over pitches.</span><span>Ship what matters.</span></div>
-      </div>
-    </div>
-    <div class="footer-bottom section-wrap"><span>© <span id="year"></span> SHIPSWAP. MADE FOR THE MAKERS.</span><span>AN EARLY CONCEPT — BUILT TO GROW WITH ITS COMMUNITY.</span><a href="#">BACK TO TOP ↑</a></div>
-  </footer>
+  <section class="experience-view" id="onboardingView" hidden aria-label="Create your Ship Profile">
+    <div class="experience-top"><a href="#" class="brand brand-light" data-home><span class="brand-symbol"><svg viewBox="0 0 44 44" fill="none"><path d="M7 29.5 22 36l15-6.5-5-17.8L22 5 12 11.7 7 29.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.7 22 18l10-6.3M22 18v18M7 29.5l15-11.5 15 12M16 8.9l6 9.1 6-9.1" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a><button class="save-exit" id="saveExit">Save & exit <span>↗</span></button></div>
+    <div class="onboarding-shell"><div class="onboarding-topline"><span id="stepCounter">01 / 06</span><span>YOUR SHIP PROFILE</span></div><div class="progress-steps" id="progressSteps" aria-label="Onboarding progress"><i class="current"></i><i></i><i></i><i></i><i></i><i></i></div><div class="onboarding-content" id="onboardingContent" aria-live="polite"></div><div class="onboarding-controls"><button class="back-button" id="stepBack" disabled>← <span>Back</span></button><span class="step-helper" id="stepHelper">A few quick steps. Your answers stay on this device.</span><button class="button button-coral continue-button" id="stepContinue">Continue <span>→</span></button></div></div>
+    <div class="experience-footer"><span>BUILT FOR PEOPLE WHO BUILD.</span><span>YOUR INFO STAYS ON THIS DEVICE IN THIS DEMO.</span></div>
+  </section>
 
-  <div class="modal-backdrop" id="modalBackdrop" hidden>
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <button class="modal-close" id="modalClose" aria-label="Close dialog">×</button>
-      <div id="modalContent"></div>
-    </section>
-  </div>
+  <section class="experience-view discovery-view" id="discoveryView" hidden aria-label="Your personalized Ship Swap discovery">
+    <div class="discovery-top"><a href="#" class="brand brand-light" data-home><span class="brand-symbol"><svg viewBox="0 0 44 44" fill="none"><path d="M7 29.5 22 36l15-6.5-5-17.8L22 5 12 11.7 7 29.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.7 22 18l10-6.3M22 18v18M7 29.5l15-11.5 15 12M16 8.9l6 9.1 6-9.1" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a><div class="discovery-nav"><span class="demo-note"><i></i> PERSONALIZED DEMO</span><button class="edit-profile" id="editProfile">Edit Ship Profile ↗</button></div></div>
+    <div class="discovery-wrap"><div class="discovery-welcome"><div class="eyebrow"><span class="eyebrow-mark"></span> YOUR DECK IS READY</div><h1>Welcome aboard,<br><em id="welcomeName">Builder.</em></h1><p>We found a few places where your skills and interests could make a real difference.</p></div>
+      <div class="discovery-profile-strip" id="discoveryProfileStrip"></div>
+      <div class="discovery-section-head"><div><div class="eyebrow"><span class="eyebrow-mark"></span> YOUR NEXT POSSIBLE SHIPS</div><h2>Ships worth a <em>closer look.</em></h2></div><span class="demo-note"><i></i> MOCK MATCHES · NOT LIVE</span></div><div class="recommended-ships" id="recommendedShips"></div>
+      <div class="discovery-section-head people-head"><div><div class="eyebrow"><span class="eyebrow-mark"></span> PEOPLE WHO COMPLETE YOUR CREW</div><h2>Meet your <em>kind of people.</em></h2></div></div><div class="recommended-people" id="recommendedPeople"></div>
+      <div class="discovery-bottom"><div><strong>This is your starting point.</strong><p>As Ship Swap grows, these matches will come from real Ships, real availability, and real contributions.</p></div><button class="button button-dark" id="returnLanding">Back to Ship Swap <span>↗</span></button></div>
+    </div><div class="experience-footer"><span>IDEA → PEOPLE → BUILD → SHIP</span><span>DEMO DISCOVERY IS GENERATED FROM YOUR LOCAL PROFILE.</span></div>
+  </section>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="detail-layer" id="detailLayer" hidden><div class="detail-backdrop" data-close-detail></div><section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><button class="detail-close" data-close-detail aria-label="Close Ship details">×</button><div id="detailContent"></div></section></div>
+  <footer class="site-footer" id="siteFooter"><div class="footer-top section-shell"><a class="brand" href="#" data-home><span class="brand-symbol"><svg viewBox="0 0 44 44" fill="none"><path d="M7 29.5 22 36l15-6.5-5-17.8L22 5 12 11.7 7 29.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.7 22 18l10-6.3M22 18v18M7 29.5l15-11.5 15 12M16 8.9l6 9.1 6-9.1" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a><p>Have an idea? Find the people to build it with.</p><button class="button button-dark" data-start>Start Building <span>↗</span></button></div><div class="footer-bottom section-shell"><span>© <span id="year"></span> SHIP SWAP. MADE FOR THE MAKERS.</span><span>LESS TALK. MORE SHIP.</span><a href="#">BACK TO TOP ↑</a></div></footer>
   <script src="script.js"></script>
 </body>
 </html>
