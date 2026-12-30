@@ -16,11 +16,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261230-v3">
-  <link rel="stylesheet" href="ocean-showcase.css?v=20261230-v3">
+  <link rel="stylesheet" href="styles.css?v=20261230-shared1">
+  <link rel="stylesheet" href="ocean-showcase.css?v=20261230-shared1">
+  <link rel="stylesheet" href="workspace-upgrade.css?v=20261230-shared1">
 </head>
 <body>
-  <div class="topline"><span class="topline-star">✳</span> A friendly place to share ideas, learn skills, and make things together. <a href="#how-it-works">Discover the flow <span>↗</span></a></div>
+  <div class="topline"><span class="topline-star">✳</span> One Ship Swap community · One shared account and project space · Ages 10+ <a href="#how-it-works">Discover the flow <span>↗</span></a></div>
   <header class="site-header" id="siteHeader">
     <div class="nav-shell">
       <a class="brand" href="#" data-home aria-label="Ship Swap home">
@@ -29,7 +30,7 @@
       </a>
       <button class="nav-toggle" id="navToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><i></i><i></i></button>
       <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-        <a href="#ships">Explore Projects</a><a href="#how-it-works">How It Works</a><a href="#skill-swap">Skill Exchange</a>
+        <a href="#ships">Explore Projects</a><a href="#how-it-works">How It Works</a><a href="#skill-swap">Skill Exchange</a><a href="https://id-preview--482e2033-264a-4586-aac8-e1f46e9dc5dc.lovable.app" target="_blank" rel="noopener noreferrer">Open alternate workspace ↗</a>
       </nav>
       <div class="nav-right"><a class="nav-link" href="#proof">Your Builder Profile</a><button class="button button-dark button-nav" data-start>Get Started <span>↗</span></button></div>
     </div>
@@ -215,6 +216,8 @@
   </section>
 
   <section class="experience-view discovery-view" id="discoveryView" hidden aria-label="Your personalized Ship Swap discovery">
+    <div id="workspaceApp" class="workspace-app" aria-live="polite"></div>
+    <div id="legacyDiscovery" hidden>
     <div class="discovery-top"><a href="#" class="brand brand-light" data-home><span class="brand-symbol"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 31h34l-6 9H14l-7-9Z" fill="currentColor" opacity=".95"/><path d="M23 6v25H10L23 6Z" fill="#ff9672"/><path d="M27 12 39 31H27V12Z" fill="#55d8ef"/><path d="M5 43c7-3 13-3 19 0 7-3 13-3 19 0" stroke="#55d8ef" stroke-width="2" stroke-linecap="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a><div class="discovery-nav"><span class="demo-note" id="discoveryStatus"><i></i> CONNECTED TO SHIP SWAP</span><button class="edit-profile" id="editProfile">Edit Ship Profile ↗</button><button class="edit-profile" id="signOut">Sign out ↗</button></div></div>
     <div class="discovery-wrap"><div class="discovery-welcome"><div class="eyebrow"><span class="eyebrow-mark"></span> YOUR DECK IS READY</div><h1>Welcome aboard,<br><em id="welcomeName">Builder.</em></h1><p>Here are projects and people that may fit your interests and the skills you want to grow.</p></div>
       <div class="discovery-profile-strip" id="discoveryProfileStrip"></div>
@@ -222,13 +225,15 @@
       <div class="discovery-section-head people-head"><div><div class="eyebrow"><span class="eyebrow-mark"></span> PEOPLE WHO COMPLETE YOUR CREW</div><h2>Meet people who <em>get your ideas.</em></h2></div></div><div class="recommended-people" id="recommendedPeople"></div>
       <div class="discovery-bottom"><div><strong>This is your starting point.</strong><p>As Ship Swap grows, these matches will come from real Ships, real availability, and real contributions.</p></div><button class="button button-dark" id="returnLanding">Back to Ship Swap <span>↗</span></button></div>
     </div><div class="experience-footer"><span>IDEA → PEOPLE → BUILD → SHIP</span><span>MATCHES ARE RANKED BY SKILLS, INTERESTS, AND WORKING STYLE.</span></div>
+    </div>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="detail-layer" id="detailLayer" hidden><div class="detail-backdrop" data-close-detail></div><section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><button class="detail-close" data-close-detail aria-label="Close Ship details">×</button><div id="detailContent"></div></section></div>
   <footer class="site-footer" id="siteFooter"><div class="footer-top section-shell"><a class="brand" href="#" data-home><span class="brand-symbol"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 31h34l-6 9H14l-7-9Z" fill="currentColor" opacity=".95"/><path d="M23 6v25H10L23 6Z" fill="#ff9672"/><path d="M27 12 39 31H27V12Z" fill="#55d8ef"/><path d="M5 43c7-3 13-3 19 0 7-3 13-3 19 0" stroke="#55d8ef" stroke-width="2" stroke-linecap="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a><p>Have an idea? Find the people to build it with.</p><button class="button button-dark" data-start>Start Building <span>↗</span></button></div><div class="footer-bottom section-shell"><span>© <span id="year"></span> SHIP SWAP. MADE FOR THE MAKERS.</span><span>LESS TALK. MORE SHIP.</span><a href="#">BACK TO TOP ↑</a></div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
-  <script src="supabase-client.js?v=20261230-v3"></script>
-  <script src="script.js?v=20261230-v3"></script>
+  <script src="supabase-client.js?v=20261230-shared1"></script>
+  <script src="script.js?v=20261230-shared1"></script>
+  <script src="shipswap-workspace.js?v=20261230-shared1"></script>
 </body>
 </html>
