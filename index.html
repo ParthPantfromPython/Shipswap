@@ -16,7 +16,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261230-v2">
+  <link rel="stylesheet" href="styles.css?v=20261230-v3">
+  <link rel="stylesheet" href="ocean-showcase.css?v=20261230-v3">
   <link rel="stylesheet" href="ship-swap-refresh.css?v=20261230-v2">
 </head>
 <body>
@@ -38,27 +39,73 @@
   <main id="landingView">
     <section class="hero section-shell">
       <div class="hero-content">
-        <div class="eyebrow"><span class="eyebrow-mark"></span> FOR CURIOUS MINDS · AGES 10 AND UP</div>
-        <h1>Ideas are better<br>when we build<br><span class="hero-together">together<span class="hero-period">.</span></span></h1>
-        <p class="hero-description">Got an idea? Find people who want to help make it real. Share what you know, learn new skills, and create something together. You can start as a beginner—curiosity is enough.</p>
-        <div class="hero-actions"><button class="button button-coral" data-start>Start Building <span>↗</span></button><a class="button button-quiet" href="#ships">See Projects <span>↓</span></a></div>
-        <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><span class="face face-a">A</span><span class="face face-b">J</span><span class="face face-c">M</span><span class="face face-d">+</span></div><div><strong>For first-time makers and experienced creators.</strong><small>No experience needed. Learn as you go and build at your own pace.</small></div></div>
+        <div class="eyebrow"><span class="eyebrow-mark"></span> ONE CREW · MANY WAYS TO CREATE · AGES 10+</div>
+        <h1>Ideas are better<br>when they <em>ship</em><br><span class="hero-together">together<span class="hero-period">.</span></span></h1>
+        <p class="hero-description">Have an idea—or just want to learn? Find people who enjoy making things, share what you know, and help turn a good idea into something real. Every builder starts somewhere.</p>
+        <div class="hero-actions"><button class="button button-coral" data-start>Start Building <span>↗</span></button><a class="button button-quiet" href="#ships">Explore Projects <span>↓</span></a></div>
+        <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><span class="face face-a">A</span><span class="face face-b">J</span><span class="face face-c">M</span><span class="face face-d">+</span></div><div><strong>For curious beginners and experienced makers.</strong><small>Learn as you go. Bring the skills you already have.</small></div></div>
       </div>
-      <div class="hero-visual" aria-label="Illustration showing an idea connecting people and becoming something real">
-        <div class="visual-skyline skyline-one"></div><div class="visual-skyline skyline-two"></div>
-        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
-        <div class="route-line route-one"></div><div class="route-line route-two"></div><div class="route-line route-three"></div>
-        <div class="flow-node node-idea"><span class="node-icon">✳</span><b>IDEA</b><small>the spark</small></div>
-        <div class="flow-node node-people"><span class="node-icon">◎</span><b>PEOPLE</b><small>your crew</small></div>
-        <div class="flow-node node-build"><span class="node-icon">⌘</span><b>BUILD</b><small>make it real</small></div>
-        <div class="ship-illustration">
-          <div class="ship-glow"></div><div class="ship-sail sail-back"></div><div class="ship-sail sail-front"></div><div class="ship-mast"></div><div class="ship-flag"></div><div class="ship-hull"></div><div class="ship-wake"></div>
-          <div class="ship-label"><span>04 / LAUNCHED</span><strong>SHIP IT.</strong></div>
-        </div>
-        <div class="visual-caption caption-top"><i></i> FROM “WHAT IF?” TO “WE DID IT.”</div><div class="visual-caption caption-bottom">A LITTLE LESS SOLO. A LOT MORE POSSIBLE.</div>
-        <span class="visual-star star-a">✳</span><span class="visual-star star-b">✦</span><span class="visual-star star-c">·</span>
+      <div class="hero-visual" role="img" aria-label="A ship sailing toward a bright horizon, with the journey from idea to people to building to launch shown above it.">
+        <svg class="hero-scene" viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg" aria-labelledby="shipSceneTitle" role="img">
+          <title id="shipSceneTitle">From idea to crew to build to launch</title>
+          <defs>
+            <linearGradient id="sceneSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#102f69"/><stop offset=".5" stop-color="#547db7"/><stop offset=".82" stop-color="#f6a77f"/><stop offset="1" stop-color="#fbd3a1"/></linearGradient>
+            <linearGradient id="sceneSea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1686c2"/><stop offset=".45" stop-color="#07528f"/><stop offset="1" stop-color="#062b5d"/></linearGradient>
+            <linearGradient id="sceneSail" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf1"/><stop offset="1" stop-color="#b9e5ee"/></linearGradient>
+            <linearGradient id="sceneHull" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16466c"/><stop offset="1" stop-color="#041b37"/></linearGradient>
+            <radialGradient id="sceneSun"><stop stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffb37d" stop-opacity="0"/></radialGradient>
+            <filter id="shipGlow"><feGaussianBlur stdDeviation="12"/></filter>
+          </defs>
+          <rect width="760" height="390" fill="url(#sceneSky)"/>
+          <circle cx="555" cy="218" r="126" fill="url(#sceneSun)"/>
+          <circle cx="555" cy="218" r="54" fill="#ffe3ac" opacity=".88"/>
+          <g fill="#d7e6fa" opacity=".24"><path d="M0 172q44-48 88-8 32-47 83-8 41-35 84 12H0Z"/><path d="M474 166q40-42 81-9 37-51 84-8 46-27 80 24H474Z"/></g>
+          <path d="M0 258 78 198l48 32 74-78 88 97 62-48 87 68H0Z" fill="#324d82" opacity=".8"/>
+          <path d="m350 270 92-89 63 54 68-66 102 101H350Z" fill="#45628c" opacity=".7"/>
+          <rect y="274" width="760" height="116" fill="url(#sceneSea)"/>
+          <path d="M0 282q63-21 126 0t126 0 126 0 126 0 126 0 130 0" fill="none" stroke="#b2eeff" stroke-width="2" opacity=".72"/>
+          <path d="M0 309q45-17 90 0t90 0 90 0 90 0 90 0 90 0 90 0 90 0 90 0" fill="none" stroke="#61d6f3" stroke-width="2" opacity=".55"/>
+          <path d="M0 344q44-12 88 0t88 0 88 0 88 0 88 0 88 0 88 0 88 0 88 0" fill="none" stroke="#7bdcf0" stroke-width="1.5" opacity=".38"/>
+          <path d="M152 79Q250 4 355 68T560 76T690 135" fill="none" stroke="#d7f4ff" stroke-width="2" stroke-dasharray="5 8" opacity=".7"/>
+          <g transform="translate(82 42)"><circle r="31" fill="#f5fcff" opacity=".96"/><circle r="31" fill="none" stroke="#82e2f6"/><path d="M0-12v23M-7-5 0-12 7-5M-8 4h16" stroke="#f69b69" stroke-width="2.4" stroke-linecap="round"/><text y="47" fill="#f7fcff" text-anchor="middle" font-size="11" font-weight="800">IDEA</text></g>
+          <g transform="translate(278 42)"><circle r="31" fill="#f5fcff" opacity=".96"/><circle r="31" fill="none" stroke="#82e2f6"/><g fill="#238fbd"><circle cx="-9" cy="-7" r="6"/><circle cx="9" cy="-7" r="6"/><circle cy="-12" r="6"/><path d="M-20 12q1-13 11-13 8 0 10 13zm20 0q2-13 10-13 10 0 11 13z"/></g><text y="47" fill="#f7fcff" text-anchor="middle" font-size="11" font-weight="800">PEOPLE</text></g>
+          <g transform="translate(486 42)"><circle r="31" fill="#f5fcff" opacity=".96"/><circle r="31" fill="none" stroke="#82e2f6"/><path d="m-12 10 22-22 4 4-22 22-6 2zM-13-11l7-3 9 9-3 7z" fill="none" stroke="#238fbd" stroke-width="3" stroke-linejoin="round"/><text y="47" fill="#f7fcff" text-anchor="middle" font-size="11" font-weight="800">BUILD</text></g>
+          <g transform="translate(681 101)"><circle r="31" fill="#f5fcff" opacity=".96"/><circle r="31" fill="none" stroke="#82e2f6"/><path d="M-12 11h24M-8 8V-6l8-6 8 6V8M0-12v23M-7-2l7 5 7-5" fill="none" stroke="#2189b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text y="47" fill="#f7fcff" text-anchor="middle" font-size="11" font-weight="800">SHIP</text></g>
+          <path d="M160 250q119-40 189-3" fill="none" stroke="#fff0c4" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+          <ellipse cx="426" cy="310" rx="170" ry="22" fill="#55d9fa" opacity=".45" filter="url(#shipGlow)"/>
+          <g>
+            <path d="M248 291h357l-62 63q-119 24-232-1z" fill="url(#sceneHull)" stroke="#a7dbe7" stroke-width="2"/>
+            <path d="M278 291h297l-19 17H292z" fill="#f5d19c"/>
+            <path d="M379 290V101" stroke="#f7ebcf" stroke-width="8" stroke-linecap="round"/>
+            <path d="M369 129 280 266h89z" fill="url(#sceneSail)" stroke="#a6d8e3" stroke-width="2"/>
+            <path d="M389 111 535 263H390z" fill="url(#sceneSail)" stroke="#a6d8e3" stroke-width="2"/>
+            <path d="M394 137 516 255H394z" fill="#d5edf0" opacity=".5"/>
+            <path d="M379 112V78l27 9-27 10" fill="#ff936d"/>
+            <path d="M392 291h115l-19-30H408z" fill="#f0ad76" stroke="#fff0cd" stroke-width="2"/>
+            <path d="M410 261v-22h56v22" fill="#fff2da" stroke="#c8e4e6" stroke-width="2"/>
+            <path d="M420 246h11v12h-11zM442 246h11v12h-11z" fill="#68b8d2"/>
+            <circle cx="335" cy="319" r="5" fill="#ffbd84"/><circle cx="373" cy="324" r="5" fill="#ffbd84"/><circle cx="411" cy="327" r="5" fill="#ffbd84"/>
+            <path d="M232 357q53 16 103 0t102 0 104 0 102 0" fill="none" stroke="#bceeff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+          </g>
+          <g fill="#fff6db" opacity=".8"><circle cx="184" cy="126" r="2"/><circle cx="223" cy="89" r="2"/><circle cx="620" cy="72" r="2"/><circle cx="640" cy="205" r="2"/><circle cx="122" cy="198" r="1.5"/></g>
+          <text x="26" y="375" fill="#d7f2fc" font-size="9" letter-spacing="2" opacity=".8">A LITTLE LESS SOLO. A LOT MORE POSSIBLE.</text>
+        </svg>
       </div>
       <div class="hero-footerline"><span>IDEA <b>→</b> PEOPLE <b>→</b> BUILD <b>→</b> SHIP</span><span>GOOD IDEAS FIND THEIR CREW HERE.</span></div>
+    </section>
+
+    
+
+    
+
+    <section class="section section-how section-shell" id="how-it-works">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-mark"></span> HOW IT WORKS</div><h2>From first idea<br><em>to finished project.</em></h2></div><p>It is easy to get started. Share an idea, find people with different skills, agree on how to help, and make progress together.</p></div>
+      <div class="journey-grid">
+        <article class="journey-card"><div class="journey-number">01 <span>THE SPARK</span></div><div class="journey-art art-spark"><div class="spark-core">✳</div><span class="spark-orbit"></span><span class="spark-dot dot-one"></span><span class="spark-dot dot-two"></span></div><h3>Post an idea.</h3><p>Give your idea a name, a clear goal, and a direction. Big vision welcome. A first step is even better.</p><span class="journey-tag">IDEA → A CLEAR DESTINATION</span></article>
+        <article class="journey-card"><div class="journey-number">02 <span>THE CREW</span></div><div class="journey-art art-crew"><div class="crew-person cp-one">D</div><div class="crew-person cp-two">C</div><div class="crew-person cp-three">W</div><div class="crew-person cp-four">+</div><div class="crew-loop">✳</div></div><h3>Find your people.</h3><p>Meet people whose skills, availability, and working style complement what your Ship needs.</p><span class="journey-tag">PEOPLE → THE RIGHT CREW</span></article>
+        <article class="journey-card"><div class="journey-number">03 <span>THE WORK</span></div><div class="journey-art art-build"><div class="build-window"><div class="window-dots"><i></i><i></i><i></i></div><span class="build-lines line-one"></span><span class="build-lines line-two"></span><span class="build-block"></span><span class="build-lines line-three"></span></div><span class="build-spark">✦</span></div><h3>Build together.</h3><p>Agree on roles and contributions. Share progress, exchange skills, and make the work visible.</p><span class="journey-tag">BUILD → SHARED MOMENTUM</span></article>
+        <article class="journey-card journey-card-last"><div class="journey-number">04 <span>THE LAUNCH</span></div><div class="journey-art art-ship"><div class="mini-ship"><span></span><i></i><b></b></div><div class="launch-rays">✳</div><div class="launch-wave"></div></div><h3>Ship it.</h3><p>Finish the thing. Celebrate what each person contributed. Add real proof of work to your Ship Profile.</p><span class="journey-tag">SHIP → SOMETHING REAL</span></article>
+      </div>
     </section>
 
     <section class="age-inclusive-band" aria-label="Who Ship Swap is for">
@@ -76,16 +123,6 @@
     </section>
 
     <section class="ticker" aria-label="Ship Swap principles"><div class="ticker-track"><span>SHARE WHAT YOU KNOW</span><i>✳</i><span>MAKE SOMETHING TOGETHER</span><i>✳</i><span>LEARN FROM EACH OTHER</span><i>✳</i><span>SHOW WHAT YOU MADE</span><i>✳</i><span>CONTRIBUTION IS THE CURRENCY</span><i>✳</i><span>BUILD SOMETHING REAL</span><i>✳</i><span>COMPLEMENTARY SKILLS</span><i>✳</i><span>PROOF, NOT POPULARITY</span><i>✳</i></div></section>
-
-    <section class="section section-how section-shell" id="how-it-works">
-      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-mark"></span> HOW IT WORKS</div><h2>From first idea<br><em>to finished project.</em></h2></div><p>It is easy to get started. Share an idea, find people with different skills, agree on how to help, and make progress together.</p></div>
-      <div class="journey-grid">
-        <article class="journey-card"><div class="journey-number">01 <span>THE SPARK</span></div><div class="journey-art art-spark"><div class="spark-core">✳</div><span class="spark-orbit"></span><span class="spark-dot dot-one"></span><span class="spark-dot dot-two"></span></div><h3>Post an idea.</h3><p>Give your idea a name, a clear goal, and a direction. Big vision welcome. A first step is even better.</p><span class="journey-tag">IDEA → A CLEAR DESTINATION</span></article>
-        <article class="journey-card"><div class="journey-number">02 <span>THE CREW</span></div><div class="journey-art art-crew"><div class="crew-person cp-one">D</div><div class="crew-person cp-two">C</div><div class="crew-person cp-three">W</div><div class="crew-person cp-four">+</div><div class="crew-loop">✳</div></div><h3>Find your people.</h3><p>Meet people whose skills, availability, and working style complement what your Ship needs.</p><span class="journey-tag">PEOPLE → THE RIGHT CREW</span></article>
-        <article class="journey-card"><div class="journey-number">03 <span>THE WORK</span></div><div class="journey-art art-build"><div class="build-window"><div class="window-dots"><i></i><i></i><i></i></div><span class="build-lines line-one"></span><span class="build-lines line-two"></span><span class="build-block"></span><span class="build-lines line-three"></span></div><span class="build-spark">✦</span></div><h3>Build together.</h3><p>Agree on roles and contributions. Share progress, exchange skills, and make the work visible.</p><span class="journey-tag">BUILD → SHARED MOMENTUM</span></article>
-        <article class="journey-card journey-card-last"><div class="journey-number">04 <span>THE LAUNCH</span></div><div class="journey-art art-ship"><div class="mini-ship"><span></span><i></i><b></b></div><div class="launch-rays">✳</div><div class="launch-wave"></div></div><h3>Ship it.</h3><p>Finish the thing. Celebrate what each person contributed. Add real proof of work to your Ship Profile.</p><span class="journey-tag">SHIP → SOMETHING REAL</span></article>
-      </div>
-    </section>
 
     <section class="ships-section" id="ships">
       <div class="section-shell ships-inner">
@@ -192,7 +229,7 @@
   <div class="detail-layer" id="detailLayer" hidden><div class="detail-backdrop" data-close-detail></div><section class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><button class="detail-close" data-close-detail aria-label="Close Ship details">×</button><div id="detailContent"></div></section></div>
   <footer class="site-footer" id="siteFooter"><div class="footer-top section-shell"><a class="brand" href="#" data-home><span class="brand-symbol"><svg viewBox="0 0 44 44" fill="none"><path d="M7 29.5 22 36l15-6.5-5-17.8L22 5 12 11.7 7 29.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.7 22 18l10-6.3M22 18v18M7 29.5l15-11.5 15 12M16 8.9l6 9.1 6-9.1" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a><p>Have an idea? Find the people to build it with.</p><button class="button button-dark" data-start>Start Building <span>↗</span></button></div><div class="footer-bottom section-shell"><span>© <span id="year"></span> SHIP SWAP. MADE FOR THE MAKERS.</span><span>LESS TALK. MORE SHIP.</span><a href="#">BACK TO TOP ↑</a></div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
-  <script src="supabase-client.js?v=20261230-v2"></script>
-  <script src="script.js?v=20261230-v2"></script>
+  <script src="supabase-client.js?v=20261230-v3"></script>
+  <script src="script.js?v=20261230-v3"></script>
 </body>
 </html>
