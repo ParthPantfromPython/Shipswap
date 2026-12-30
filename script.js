@@ -1,4 +1,4 @@
-/* Ship Swap — local-first product prototype */
+/* Ship Swap — Supabase-powered collaboration experience */
 const STORAGE_KEY = "shipswap-profile-v2";
 const REQUESTS_KEY = "shipswap-interest-requests-v1";
 const $ = (selector, root=document) => root.querySelector(selector);
@@ -291,12 +291,12 @@ function renderCompletion(){
   $("#stepHelper").textContent="Your profile can be edited any time.";
   $("#stepContinue").hidden=true;
   const skills=Object.entries(profile.skills).map(([name,level])=>name+" · "+level);
-  let markup='<div class="completion-card"><div class="completion-ship">⚑</div><div class="eyebrow"><span class="eyebrow-mark"></span> READY TO FIND YOUR CREW</div><h1>Your Ship Profile<br>is <em>ready. 🚢</em></h1><p>A starting point built around what you bring, what you care about, and how you like to work.</p><div class="profile-summary-card"><div class="summary-heading"><strong>Your Ship Profile</strong><span>LOCAL PREVIEW</span></div>';
+  let markup='<div class="completion-card"><div class="completion-ship">⚑</div><div class="eyebrow"><span class="eyebrow-mark"></span> READY TO FIND YOUR CREW</div><h1>Your Ship Profile<br>is <em>ready. 🚢</em></h1><p>A starting point built around what you bring, what you care about, and how you like to work.</p><div class="profile-summary-card"><div class="summary-heading"><strong>Your Ship Profile</strong><span>SAVED TO YOUR ACCOUNT</span></div>';
   markup+='<div class="summary-block"><span>WHO YOU ARE</span><div class="summary-tags">'+profile.identity.map(x=>'<i class="summary-tag">'+escapeHtml(x)+'</i>').join("")+'</div></div>';
   markup+='<div class="summary-block"><span>SKILLS YOU BRING</span><div class="summary-tags">'+skills.slice(0,12).map(x=>'<i class="summary-tag">'+escapeHtml(x)+'</i>').join("")+(skills.length>12?'<i class="summary-tag">+'+(skills.length-12)+' more</i>':"")+'</div></div>';
   markup+='<div class="summary-block"><span>WHAT YOU ARE LOOKING FOR</span><div class="summary-line">'+escapeHtml(profile.goals.join(" · "))+'</div></div>';
   markup+='<div class="summary-block"><span>INTERESTS</span><div class="summary-tags">'+profile.interests.map(x=>'<i class="summary-tag">'+escapeHtml(x)+'</i>').join("")+'</div></div>';
-  markup+='<div class="summary-block"><span>YOUR BUILDING RHYTHM</span><div class="summary-line">'+escapeHtml(profile.availability)+" · "+escapeHtml(profile.times.join(", "))+" · "+escapeHtml(profile.style)+'</div></div></div><button class="button button-coral" id="findShipsButton">Find my Ships <span>↗</span></button><p class="form-footnote">This is a local profile preview. Your answers stay in this browser.</p></div>';
+  markup+='<div class="summary-block"><span>YOUR BUILDING RHYTHM</span><div class="summary-line">'+escapeHtml(profile.availability)+" · "+escapeHtml(profile.times.join(", "))+" · "+escapeHtml(profile.style)+'</div></div></div><button class="button button-coral" id="findShipsButton">Find my Ships <span>↗</span></button><p class="form-footnote">Your profile is saved to your Ship Swap account. You can edit it whenever your skills or goals change.</p></div>';
   $("#onboardingContent").innerHTML=markup;
   $("#findShipsButton").addEventListener("click",showDiscovery);
 }
@@ -623,32 +623,34 @@ async function createShip(event){
 }
 function renderShipDetail(){
   if(currentDetailShip&&currentDetailShip.isLive){renderLiveShipDetail();return;}
-
   const ship=currentDetailShip;if(!ship)return;
-  const request=getRequests()[ship.id];
-  const phases=["Discover","Understand role","Talk to team","Interest request","Accepted","Crew workspace"];
-  const phaseIndex=request?3:detailPhase==="talk"?2:1;
-  let markup='<div class="eyebrow"><span class="eyebrow-mark"></span> '+escapeHtml(ship.category)+' · SAMPLE SHIP</div><h2 id="detailTitle">'+escapeHtml(ship.name)+'</h2><p>'+escapeHtml(ship.description)+'</p><div class="detail-progress"><div><span>SHIP PROGRESS</span><strong>'+ship.progress+'%</strong></div><div class="progress-track"><i style="width:'+ship.progress+'%"></i></div></div><div class="detail-subhead">THE CREW & THE RHYTHM</div><div class="detail-role-list"><div class="detail-role"><strong>Current crew</strong><span>'+escapeHtml(ship.crew)+' members</span></div><div class="detail-role"><strong>Weekly commitment</strong><span>'+escapeHtml(ship.time)+'</span></div><div class="detail-role"><strong>Team Head</strong><span>'+escapeHtml(ship.lead)+' · demo profile</span></div><div class="detail-role"><strong>Stage</strong><span>'+escapeHtml(ship.stage)+'</span></div></div><div class="detail-subhead">ROLES THIS SHIP NEEDS</div><div class="detail-role-list">'+ship.roles.map(role=>'<div class="detail-role"><strong>'+escapeHtml(role)+'</strong><span>'+(Object.keys(profile.skills).some(skill=>roleSkillMatch(skill,role))?"Your skills may fit":"Open role")+'</span></div>').join("")+'</div><div class="detail-subhead">THE COLLABORATION PATH</div><div class="detail-process">'+phases.map((phase,i)=>'<span style="'+(i<phaseIndex?"background:#d6e6d9;color:#466a55":i===phaseIndex?"background:#f3d3c0;color:#8d5e48":"")+'">'+(i+1)+'. '+escapeHtml(phase)+'</span>').join("")+'</div>';
-  if(request){
-    markup+='<div class="interest-status"><strong>Interest request saved in this demo.</strong><br>Your request is stored locally as a preview. A real Team Head cannot receive or accept it until messaging and accounts are connected. The Crew Workspace remains locked.</div>';
-  }else if(detailPhase==="talk"){
-    markup+='<div class="interest-form"><label for="teamQuestion">TALK TO THE TEAM HEAD · QUESTION DRAFT</label><textarea id="teamQuestion" placeholder="What would you like to understand about the Ship, role, or team?"></textarea><p class="form-footnote">This demo keeps the question on this device. It is not sent to '+escapeHtml(ship.lead)+'.</p><button class="button button-dark" id="saveQuestion">Save question draft <span>↗</span></button><div id="questionSaved"></div><button class="button button-coral" id="continueInterest" style="width:100%;margin-top:10px">Preview interest request <span>→</span></button></div>';
-  }else{
-    markup+='<div class="interest-status"><strong>Talk first. Then opt in.</strong><br>Explore the role, understand the team, and speak with '+escapeHtml(ship.lead)+' before sending an interest request. Nobody is added to a Ship automatically.</div><button class="button button-dark" id="talkTeam" style="width:100%;margin-top:16px">Talk to the Team Head <span>↗</span></button><div class="form-footnote">Demo flow: messaging is not connected, so this opens a local question draft rather than sending a message.</div>';
-  }
+  const matchingRoles=ship.roles.filter(role=>Object.keys(profile.skills).some(skill=>roleSkillMatch(skill,role)));
+  const roleMarkup=ship.roles.map(role=>{
+    const match=Object.keys(profile.skills).some(skill=>roleSkillMatch(skill,role));
+    return '<div class="detail-role"><strong>'+escapeHtml(role)+'</strong><span>'+(match?"Potential skill fit":"Example crew role")+'</span></div>';
+  }).join("");
+  const phases=["Discover","Understand the role","Talk to the Team Head","Send an interest request","Get accepted","Enter the Crew Workspace"];
+  const markup=
+    '<div class="eyebrow"><span class="eyebrow-mark"></span> '+escapeHtml(ship.category)+' · SHOWCASE CONCEPT</div>'+
+    '<h2 id="detailTitle">'+escapeHtml(ship.name)+'</h2>'+
+    '<p>'+escapeHtml(ship.description)+'</p>'+
+    '<div class="detail-progress"><div><span>ILLUSTRATIVE PROJECT PROGRESS</span><strong>'+ship.progress+'%</strong></div><div class="progress-track"><i style="width:'+ship.progress+'%"></i></div></div>'+
+    '<div class="detail-subhead">PROJECT SNAPSHOT</div>'+
+    '<div class="detail-role-list">'+
+      '<div class="detail-role"><strong>Project stage</strong><span>'+escapeHtml(ship.stage)+'</span></div>'+
+      '<div class="detail-role"><strong>Example crew size</strong><span>'+escapeHtml(ship.crew)+'</span></div>'+
+      '<div class="detail-role"><strong>Time commitment</strong><span>'+escapeHtml(ship.time)+'</span></div>'+
+      '<div class="detail-role"><strong>Potential skill fits</strong><span>'+matchingRoles.length+' of '+ship.roles.length+' roles</span></div>'+
+    '</div>'+
+    '<div class="detail-subhead">ROLES THIS CONCEPT COULD NEED</div>'+
+    '<div class="detail-role-list">'+roleMarkup+'</div>'+
+    '<div class="detail-subhead">HOW JOINING WORKS ON SHIP SWAP</div>'+
+    '<div class="detail-process">'+phases.map((phase,i)=>'<span>'+(i+1)+'. '+escapeHtml(phase)+'</span>').join("")+'</div>'+
+    '<div class="interest-status"><strong>This is a showcase concept, not an active community listing.</strong><br>It demonstrates the kind of project page a Team Head can publish. Real Ships, conversations, interest requests, and Crew Workspaces are connected to member accounts.</div>'+
+    '<button class="button button-coral" id="createShipFromConcept" style="width:100%;margin-top:16px">Create your own Ship <span>↗</span></button>'+
+    '<p class="form-footnote">Bring your own idea, define the roles you need, and invite the right crew to build it with you.</p>';
   $("#detailContent").innerHTML=markup;
-  if(!request&&detailPhase==="talk"){
-    $("#saveQuestion").addEventListener("click",()=>{
-      const question=$("#teamQuestion").value.trim();
-      if(!question){showToast("Write a question before saving your draft.");return;}
-      saveRequest(ship.id+"-question",{question:question,createdAt:new Date().toISOString()});
-      $("#questionSaved").innerHTML='<div class="interest-status">Question draft saved locally. It has not been sent to the Team Head.</div>';
-      showToast("Question draft saved on this device.");
-    });
-    $("#continueInterest").addEventListener("click",renderInterestForm);
-  }else if(!request){
-    $("#talkTeam").addEventListener("click",()=>{detailPhase="talk";renderShipDetail();});
-  }
+  $("#createShipFromConcept").addEventListener("click",openCreateShipPanel);
 }
 function renderInterestForm(){
   const ship=currentDetailShip;if(!ship)return;
