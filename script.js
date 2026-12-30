@@ -359,10 +359,10 @@ async function showDiscovery(){
     }));
   }
 
-  const usingLiveShips=liveShipsCache.length>0;
-  const usingLivePeople=livePeopleCache.length>0;
   const otherBuildersShips=liveShipsCache.filter(ship=>ship.created_by!==currentUser.id);
-  const shipSource=otherBuildersShips.length?otherBuildersShips:mockShips;
+  const usingLiveShips=otherBuildersShips.length>0;
+  const usingLivePeople=livePeopleCache.length>0;
+  const shipSource=usingLiveShips?otherBuildersShips:mockShips;
   const ranked=shipSource.map(ship=>({...ship,score:matchingScore(ship)})).sort((a,b)=>b.score-a.score);
   $("#recommendedShips").innerHTML=ranked.length?ranked.slice(0,6).map(ship=>'<article class="recommend-card"><div class="recommend-top"><span class="recommend-category">'+escapeHtml(ship.category)+'</span><span class="match-score">'+ship.score+'% MATCH</span></div><h3>'+escapeHtml(ship.name)+'</h3><p>'+escapeHtml(ship.description)+'</p><div class="recommend-roles">'+ship.roles.slice(0,3).map(r=>'<span>'+escapeHtml(r)+'</span>').join("")+'</div><div class="match-explain">'+escapeHtml(shipExplanation(ship))+'</div><button class="recommend-action" '+(ship.isLive?'data-open-ship':'data-open-ship')+'="'+escapeHtml(ship.id)+'">Explore this Ship ↗</button></article>').join(""):'<div class="thread-empty">No published Ships yet. Be the first to post an idea and invite your future crew.</div>';
   $("#discoveryStatus").innerHTML='<i></i> '+(usingLiveShips||usingLivePeople?'LIVE COMMUNITY DATA':'PERSONALIZED EXAMPLE MATCHES');
