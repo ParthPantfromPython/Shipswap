@@ -654,7 +654,22 @@ function renderInterestForm(){
   });
 }
 
+$("#authForm").addEventListener("submit",handleAuthSubmit);
+$("#authModeToggle").addEventListener("click",()=>{
+  authMode=authMode==="signup"?"signin":"signup";
+  $("#authMessage").textContent="";$("#authMessage").className="auth-message";
+  updateAuthMode();
+});
+$("#createShipButton").addEventListener("click",openCreateShipPanel);
+$("#signOut").addEventListener("click",async()=>{
+  if(supabaseClient)await supabaseClient.auth.signOut();
+  currentUser=null;profile=emptyProfile();saveProfile();goHome();
+  showToast("You have signed out.");
+});
+
 document.addEventListener("click",event=>{
+  const requestReview=event.target.closest("[data-review-request]");
+  if(requestReview){reviewInterestRequest(requestReview.dataset.reviewRequest,requestReview.dataset.reviewStatus);return;}
   const start=event.target.closest("[data-start]");
   if(start){startOnboarding();return;}
   const home=event.target.closest("[data-home]");
