@@ -84,7 +84,7 @@ The original standalone Supabase project named Shipswap (project ref hmcywsxpuwh
 - Transparent skill-based match suggestions (a deterministic heuristic, not an AI model).
 - People directory based on completed member profiles; sample people are not shown as real users.
 - SkillSwap suggestions for complementary skills.
-- My Ships, interest request inbox, saved Ships, conversations, notifications, Builder Profile and Settings.
+- My Ships, a personal My Work queue, interest request inbox, saved Ships, conversations, notifications, Builder Profile and Settings.
 - Create and publish Ships using the same ships schema as Lovable.
 - Talk to the Team Head, send an interest request after starting a conversation, accept/decline requests, and add accepted members to a crew.
 - Crew task list backed by ship_tasks.
@@ -115,6 +115,6 @@ Deployment history: https://github.com/ParthPantfromPython/Shipswap/actions
 
 ## Verification boundaries
 
-The JavaScript files have been checked for syntax, the HTML has been checked for duplicate IDs and correct script loading order, and the workspace code has been checked against the Lovable schema types. A live end-to-end test with two real member accounts and a live browser visual inspection has not yet been completed.
+The JavaScript files have been checked for syntax, the HTML has been checked for duplicate IDs and correct script loading order, and the workspace code has been checked against the Lovable schema types. A live end-to-end test with two real member accounts and a live browser visual inspection has not yet been completed. The current schema does not include task due dates or a separate milestones table; the roadmap stage, Ship journal and task board use the existing shared fields.
 
 Ship Swap is built around one idea: the right crew can make a good idea possible—without money or popularity deciding who gets to build.
