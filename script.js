@@ -337,7 +337,7 @@ async function showDiscovery(){
     ]);
     if(shipResult.error)console.warn("Could not load live Ships:",shipResult.error.message);
     if(peopleResult.error)console.warn("Could not load live builders:",peopleResult.error.message);
-    liveShipsCache=(shipResult.data||[]).filter(row=>row.created_by!==currentUser.id).map(row=>{
+    liveShipsCache=(shipResult.data||[]).map(row=>{
       const roleRecords=row.ship_roles||[];
       return {
         id:row.id,isLive:true,created_by:row.created_by,name:row.title,
@@ -361,7 +361,8 @@ async function showDiscovery(){
 
   const usingLiveShips=liveShipsCache.length>0;
   const usingLivePeople=livePeopleCache.length>0;
-  const shipSource=usingLiveShips?liveShipsCache:mockShips;
+  const otherBuildersShips=liveShipsCache.filter(ship=>ship.created_by!==currentUser.id);
+  const shipSource=otherBuildersShips.length?otherBuildersShips:mockShips;
   const ranked=shipSource.map(ship=>({...ship,score:matchingScore(ship)})).sort((a,b)=>b.score-a.score);
   $("#recommendedShips").innerHTML=ranked.length?ranked.slice(0,6).map(ship=>'<article class="recommend-card"><div class="recommend-top"><span class="recommend-category">'+escapeHtml(ship.category)+'</span><span class="match-score">'+ship.score+'% MATCH</span></div><h3>'+escapeHtml(ship.name)+'</h3><p>'+escapeHtml(ship.description)+'</p><div class="recommend-roles">'+ship.roles.slice(0,3).map(r=>'<span>'+escapeHtml(r)+'</span>').join("")+'</div><div class="match-explain">'+escapeHtml(shipExplanation(ship))+'</div><button class="recommend-action" '+(ship.isLive?'data-open-ship':'data-open-ship')+'="'+escapeHtml(ship.id)+'">Explore this Ship ↗</button></article>').join(""):'<div class="thread-empty">No published Ships yet. Be the first to post an idea and invite your future crew.</div>';
   $("#discoveryStatus").innerHTML='<i></i> '+(usingLiveShips||usingLivePeople?'LIVE COMMUNITY DATA':'PERSONALIZED EXAMPLE MATCHES');
@@ -379,6 +380,9 @@ async function showDiscovery(){
     return {...person,score,matchReason:reasons.join(" · ")};
   }).sort((a,b)=>b.score-a.score).slice(0,6);
   $("#recommendedPeople").innerHTML=rankedPeople.map(person=>'<article class="person-card"><div class="person-photo">'+escapeHtml(person.initials||"SS")+'</div><div class="person-info"><strong>'+escapeHtml(person.display_name||person.name)+'</strong><small>'+escapeHtml(person.role||"Builder")+'</small></div><span class="person-match">'+person.score+'%</span><div class="person-reason">'+escapeHtml(person.matchReason)+'.</div></article>').join("");
+  const myShips=liveShipsCache.filter(ship=>ship.created_by===currentUser.id);
+  $("#myShipsSection").hidden=myShips.length===0;
+  $("#myShipsList").innerHTML=myShips.map(ship=>'<article class="team-request-card"><div class="team-request-top"><strong>'+escapeHtml(ship.name)+'</strong><span>'+escapeHtml(ship.stage.toUpperCase())+' · '+ship.progress+'%</span></div><p>'+escapeHtml(ship.description)+'<br><br>'+escapeHtml(ship.roles.join(" · ")||"No roles added yet")+'</p><div class="team-request-actions"><button class="accept" data-open-ship="'+ship.id+'">Open Ship & Workspace ↗</button></div></article>').join("");
   await loadTeamRequests();
   $("#stepContinue").hidden=false;
   showView("discovery");
@@ -684,7 +688,7 @@ document.addEventListener("click",event=>{
   const detail=event.target.closest("[data-ship]");
   if(detail){openShipDetail(detail.dataset.ship);return;}
   const recommended=event.target.closest("[data-open-ship]");
-  if(recommended){showView("landing");openShipDetail(recommended.dataset.openShip);return;}
+  if(recommended){openShipDetail(recommended.dataset.openShip);return;}
   if(event.target.closest("[data-close-detail]")){closeShipDetail();return;}
   const choice=event.target.closest("[data-choice]");
   if(choice){
