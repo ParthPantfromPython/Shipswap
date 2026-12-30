@@ -220,3 +220,140 @@ body{background:var(--ws-paper);color:var(--ws-ink)}
 }
 @media(max-width:420px){.ws-alt-link{display:none}.ws-stats-grid{grid-template-columns:1fr 1fr}.ws-card-actions{align-items:flex-start;flex-direction:column}.ws-safety{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#workspaceApp *{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Major workspace expansion: My Work, crew room, journal and Ship controls */
+.ws-stats-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ws-tone-green .ws-stat-icon{background:#e0f7ec;color:#18875d}
+.ws-dashboard-lower{align-items:stretch}
+.ws-next-task{width:100%;display:flex;align-items:center;gap:11px;padding:12px 4px;border:0;border-top:1px solid #e9edf4;background:transparent;text-align:left;cursor:pointer}
+.ws-next-task:hover{background:#f6f8fc}
+.ws-next-task>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.ws-next-task b{font-size:12px;color:#25334c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-next-task small{font-size:10px;color:#8994a7}
+.ws-task-dot{width:10px;height:10px;border:2px solid #8098d9;border-radius:99px;flex:0 0 auto}
+.ws-task-status{font-size:9px;font-weight:800;color:#536cc1;background:#edf2ff;padding:5px 8px;border-radius:99px}
+.ws-mini-activity{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #e9edf4}
+.ws-mini-activity>span:last-child{display:grid;gap:3px;min-width:0}
+.ws-mini-activity b{font-size:12px;color:#25334c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-mini-activity small{font-size:10px;color:#8994a7}
+.ws-done-mark{width:24px;height:24px;display:grid;place-items:center;border-radius:9px;background:#e4f7ed;color:#138358;font-size:12px;font-weight:900}
+.ws-fleet-summary,.ws-my-work-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:18px 0 28px}
+.ws-fleet-summary>div,.ws-my-work-stats>div{display:grid;gap:4px;padding:17px;border:1.5px solid #111827;border-radius:17px;background:#fff;box-shadow:3px 3px 0 #111827}
+.ws-fleet-summary b,.ws-my-work-stats b{font:800 25px Manrope,Arial;color:#243b73}
+.ws-fleet-summary span,.ws-my-work-stats span{font-size:10px;color:#8792a6;font-weight:750}
+.ws-fleet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ws-fleet-card{padding:20px;border:1.5px solid #111827;border-radius:20px;background:#fff;box-shadow:5px 5px 0 #111827;display:flex;flex-direction:column;min-height:220px}
+.ws-fleet-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ws-fleet-stage{font:700 9px "DM Mono",monospace;color:#73809a;text-transform:uppercase}
+.ws-fleet-card h3{font:800 20px Manrope,Arial;margin:15px 0 5px;letter-spacing:-.6px}
+.ws-fleet-card>p{font-size:12px;color:#748198;line-height:1.5;min-height:34px}
+.ws-fleet-card .ws-progress-label{margin-top:auto}
+.ws-fleet-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+.ws-fleet-actions>span{font-size:10px;color:#8994a7;font-weight:700}
+.ws-empty-compact{min-height:150px}
+.ws-my-work-stats{margin-bottom:18px}
+.ws-my-work-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ws-my-work-column{min-width:0;padding:15px;border:1.5px solid #d9e1ef;border-radius:18px;background:#eef2f9}
+.ws-my-work-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 12px}
+.ws-my-work-head h3{font:800 13px Manrope,Arial;margin:0}
+.ws-my-work-head span{display:grid;place-items:center;min-width:23px;height:23px;border-radius:99px;background:#fff;border:1px solid #dbe2ee;color:#687792;font-size:10px;font-weight:800}
+.ws-my-work-card{display:grid;gap:8px;padding:13px;margin-top:9px;border:1px solid #d9e1ef;border-radius:14px;background:#fff;box-shadow:2px 2px 0 rgba(17,24,39,.08)}
+.ws-my-work-card b{font-size:12px;color:#26344d}
+.ws-my-work-card>small{font-size:10px;color:#8691a4}
+.ws-my-work-card>div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid #edf0f5}
+.ws-my-work-card>div>span{font-size:9px;color:#697cae;font-weight:800}
+.ws-profile-hero{display:flex;align-items:center;gap:16px;padding:20px;margin:18px 0;border:1.5px solid #111827;border-radius:20px;background:linear-gradient(105deg,#eaf1ff,#fff0f6);box-shadow:4px 4px 0 #111827}
+.ws-profile-avatar{width:58px;height:58px;display:grid;place-items:center;overflow:hidden;border:2px solid #111827;border-radius:18px;background:#fff;color:#4f7cff;font:800 23px Manrope;flex:0 0 auto}
+.ws-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.ws-profile-hero>div:nth-child(2){min-width:0;flex:1}
+.ws-profile-hero h3{font:800 19px Manrope;margin:0 0 3px}
+.ws-profile-hero p{font-size:11px;color:#697791;margin:0 0 4px}
+.ws-profile-hero span{font-size:10px;color:#8591a6}
+.ws-profile-work-count{display:grid;text-align:center;gap:2px}
+.ws-profile-work-count b{font:800 25px Manrope;color:#3d60ca}
+.ws-profile-work-count small{font-size:9px;color:#7e8aa0}
+.ws-check-row{display:flex!important;align-items:center;gap:10px!important;text-transform:none!important;letter-spacing:0!important;color:#5c6b85!important}
+.ws-check-row input{width:17px!important;height:17px;accent-color:#4f7cff}
+.ws-contribution-panel,.ws-profile-active{margin-top:18px}
+.ws-contribution-item{display:flex;align-items:center;gap:11px;padding:11px 2px;border-top:1px solid #e9edf4}
+.ws-contribution-item>div{display:grid;gap:3px;min-width:0;flex:1}
+.ws-contribution-item b{font-size:12px;color:#2a3852}
+.ws-contribution-item small{font-size:10px;color:#8994a7}
+.ws-contribution-check{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#e3f7ed;color:#12855a;font-weight:900}
+.ws-contribution-date{font-size:9px;color:#98a1b0}
+.ws-ship-control-room{display:grid;gap:16px}
+.ws-ship-control-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:20px 18px 16px;border-bottom:1px solid #e7ebf3}
+.ws-ship-control-head h2{font:800 29px Manrope,Arial;letter-spacing:-1.2px;margin:0 0 5px;color:#111827}
+.ws-ship-control-head p:not(.ws-kicker){font-size:12px;color:#748198;line-height:1.5;margin:0}
+.ws-ship-state,.ws-owner-chip{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #cbd8f6;border-radius:99px;background:#eaf1ff;color:#3858b5;font:800 9px "DM Mono",monospace;text-transform:uppercase;white-space:nowrap}
+.ws-ship-progress-row{padding:14px 17px;border:1px solid #dbe3f1;border-radius:17px;background:#f7f9fe}
+.ws-ship-progress-row>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#6c7a93;font:800 9px "DM Mono",monospace}
+.ws-ship-progress-row>div:first-child b{font:800 17px Manrope;color:#375aca}
+.ws-ship-progress-row>small{display:block;margin-top:8px;color:#8792a6;font-size:10px}
+.ws-ship-overview{padding:18px;border:1.5px solid #e0e6f0;border-radius:18px;background:#fbfcff}
+.ws-ship-overview h3,.ws-ship-overview h4{font:800 14px Manrope;margin:0 0 8px;color:#25334b}
+.ws-ship-overview h4{margin-top:18px;font-size:11px}
+.ws-ship-overview>p{font-size:12px;color:#6d7b92;line-height:1.65}
+.ws-built-so-far{padding:12px;border-radius:12px;background:#edf4ff;margin-top:12px}
+.ws-built-so-far b{font-size:10px;color:#3f5fae}
+.ws-built-so-far p{font-size:11px;color:#63728a;margin:5px 0 0;line-height:1.5}
+.ws-ship-team,.ws-ship-editor,.ws-ship-journal{padding:18px}
+.ws-ship-team .ws-section-heading,.ws-ship-editor .ws-section-heading,.ws-ship-journal .ws-section-heading{margin:0 0 14px}
+.ws-ship-team h3,.ws-ship-editor h3,.ws-ship-journal h3,.ws-task-room h3{font:800 16px Manrope;margin:0;color:#1e2b44}
+.ws-crew-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ws-crew-person{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #e2e8f1;border-radius:13px;background:#fff;min-width:0}
+.ws-crew-avatar{width:34px;height:34px;display:grid;place-items:center;overflow:hidden;border-radius:11px;background:#eaf1ff;color:#4163c5;font-weight:800;flex:0 0 auto}
+.ws-crew-avatar img{width:100%;height:100%;object-fit:cover}
+.ws-crew-person>span:last-child{display:grid;gap:3px;min-width:0}
+.ws-crew-person b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ws-crew-person small{font-size:9px;color:#8994a7}
+.ws-ship-editor{background:#f9fbff}
+.ws-ship-edit-form{display:grid;gap:12px}
+.ws-ship-edit-form label,.ws-journal-form label{display:grid;gap:6px;font-size:10px;font-weight:800;color:#62708a;text-transform:uppercase;letter-spacing:.04em}
+.ws-ship-edit-form input,.ws-ship-edit-form textarea,.ws-ship-edit-form select,.ws-journal-form textarea,.ws-task-create input,.ws-task-create select,.ws-kanban-card select{width:100%;border:1.5px solid #d1d9e8;border-radius:11px;background:#fff;color:#18243b;padding:10px 11px;font:500 12px "DM Sans",Arial;text-transform:none;letter-spacing:0}
+.ws-ship-edit-form textarea{min-height:76px;resize:vertical}
+.ws-task-room{padding:18px;border:1.5px solid #111827;border-radius:19px;background:#f6f8fc;box-shadow:4px 4px 0 #111827}
+.ws-task-room .ws-section-heading{margin:0 0 14px}
+.ws-task-create{display:grid;grid-template-columns:minmax(140px,1fr) minmax(150px,220px) auto;gap:9px;margin-bottom:17px}
+.ws-kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.ws-kanban-column{min-width:0;padding:10px;border:1px solid #e0e6f0;border-radius:15px;background:#edf1f8}
+.ws-kanban-todo{background:#f2f5fc}.ws-kanban-in_progress{background:#f5f0ff}.ws-kanban-done{background:#eef8f2}
+.ws-kanban-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 9px}
+.ws-kanban-head h4{font:800 11px Manrope;margin:0;color:#34425c}
+.ws-kanban-head span{font-size:9px;font-weight:800;color:#74819a;background:#fff;border:1px solid #e0e6ef;border-radius:99px;padding:4px 7px}
+.ws-kanban-card{display:grid;gap:8px;padding:11px;margin-top:8px;border:1px solid #dce3ee;border-radius:12px;background:#fff;box-shadow:2px 2px 0 rgba(17,24,39,.07)}
+.ws-kanban-card>b{font-size:11px;color:#26344e;line-height:1.4}
+.ws-kanban-card>small{font-size:9px;color:#98a1b0}
+.ws-kanban-card>label{display:grid;gap:4px;font-size:9px;color:#7b879c;font-weight:800}
+.ws-kanban-card select{padding:7px 8px;font-size:10px}
+.ws-kanban-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ws-task-delete{width:26px;height:26px;border:1px solid #efd1d9;border-radius:8px;background:#fff5f7;color:#bd4c68;font-size:16px;cursor:pointer}
+.ws-ship-journal{background:#fff9fc}
+.ws-journal-list{display:grid;gap:0}
+.ws-journal-entry{display:flex;align-items:flex-start;gap:10px;padding:12px 2px;border-top:1px solid #f1e7ed}
+.ws-journal-entry>span{width:25px;height:25px;display:grid;place-items:center;border-radius:9px;background:#ffe8f2;color:#c45a8d;flex:0 0 auto}
+.ws-journal-entry p{font-size:11px;line-height:1.55;color:#66748d;margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ws-journal-form{display:grid;gap:9px;margin-top:14px;padding-top:14px;border-top:1px solid #f1e7ed}
+.ws-journal-form textarea{min-height:66px;resize:vertical}
+.ws-ship-modal-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ws-button-danger{background:#fff1f3;color:#b83d58;border-color:#b83d58;box-shadow:2px 2px 0 #b83d58}
+.ws-button-danger:hover{background:#ffe5e9}
+@media(max-width:1100px){
+ .ws-stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .ws-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ws-fleet-grid,.ws-my-work-columns{grid-template-columns:1fr}
+ .ws-kanban{grid-template-columns:1fr}
+ .ws-kanban-column{min-height:110px}
+ .ws-task-create{grid-template-columns:1fr}
+ .ws-crew-grid{grid-template-columns:1fr}
+ .ws-profile-hero{align-items:flex-start;flex-wrap:wrap}
+ .ws-profile-work-count{margin-left:auto}
+ .ws-ship-control-head{flex-direction:column}
+ .ws-ship-modal-footer{flex-direction:column}
+ .ws-ship-modal-footer .ws-button{width:100%}
+ .ws-fleet-summary,.ws-my-work-stats{gap:8px}
+ .ws-fleet-summary>div,.ws-my-work-stats>div{padding:12px}
+}
