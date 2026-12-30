@@ -86,7 +86,8 @@ function showView(view){
   $("#onboardingView").hidden=view!=="onboarding";
   $("#discoveryView").hidden=view!=="discovery";
   $("#siteHeader").hidden=view!=="landing";
-  window.scrollTo({top:0,behavior:"instant"});
+  document.body.classList.toggle("app-open",view!=="landing");
+  window.scrollTo({top:0,behavior:"auto"});
 }
 function startOnboarding(){
   currentStep=0;renderStep();$("#stepContinue").hidden=false;showView("onboarding");
