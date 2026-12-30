@@ -2,105 +2,119 @@
 
 **Have an idea? Find the people to build it with.**
 
-Ship Swap is a skill-exchange harbor for young builders. People bring their strengths to someone else's project and, in return, get help building their own. The goal is not passive networking or hiring freelancers: it is forming complementary crews and shipping real apps, websites, and creative projects together.
+Ship Swap is a skill-exchange community for curious makers, beginners and experienced builders, designed for people aged **10 and up**. Members bring their strengths to each other's projects, learn as they go, and build real things together. Contribution—not popularity or money—is the way crews move forward.
+
+## Product structure
+
+The **GitHub Pages website is the primary Ship Swap front door**. The separate Lovable project, **Shipmates & Ideas**, remains an alternate full-featured workspace. Neither project replaces the other.
+
+Both frontends now use the **same Lovable Cloud Supabase backend** for member accounts and shared application data. A Ship, profile, saved listing, conversation, interest request, notification or task created in one frontend is stored in that shared backend and can be read by the other frontend subject to the same Row Level Security (RLS) policies.
+
+- Primary site: https://parthpantfrompython.github.io/Shipswap/
+- GitHub repository: https://github.com/ParthPantfromPython/Shipswap
+- Alternate Lovable workspace preview: https://id-preview--482e2033-264a-4586-aac8-e1f46e9dc5dc.lovable.app
+- Lovable project editor: https://lovable.dev/projects/482e2033-264a-4586-aac8-e1f46e9dc5dc
+
+The two sites use the same account database, but browser sessions are scoped to each website origin. A member may need to sign in again when switching between the GitHub Pages domain and the Lovable domain.
 
 ## Founding principles
 
 1. **Contribution is the currency.** People exchange skills and meaningful help instead of invoices or cash.
-2. **Built to ship, not just talk.** Every Ship has a goal, stage, progress, weekly commitment, and roles needed.
-3. **Match by complementarity, not popularity.** Matching considers skills, interests, availability, and working style — not follower counts.
+2. **Built to ship, not just talk.** Every Ship has a goal, stage, progress and roles people can understand.
+3. **Match by complementarity, not popularity.** Suggestions compare skills and interests rather than follower counts.
 4. **Talk first, then opt in.** Discover → Understand the role → Talk to the Team Head → Send an Interest Request → Get accepted → Enter the Crew Workspace.
-5. **Proof of work over résumés.** A Ship Profile should grow from real contributions and projects shipped.
+5. **Proof of work over résumés.** A Builder Profile should grow from real contributions and projects shipped.
+6. **Welcoming at every skill level.** Learning is a contribution; new builders should not need professional experience to participate.
 
-## Stack
+## Frontend stack
 
-- Static HTML, CSS, and vanilla JavaScript frontend.
-- Supabase Auth for email/password accounts.
-- Supabase Postgres + Data API for profiles, Ships, roles, conversations, requests, memberships, and crew chat.
-- Supabase JavaScript client **2.121.0**, pinned to the current release used by this repository.
-- Row Level Security (RLS) on every application table.
+- Static HTML, CSS and vanilla JavaScript for the primary GitHub Pages site.
+- Supabase JavaScript client 2.121.0.
+- Lovable Cloud Supabase Auth, Postgres and Data API for shared persistence.
+- script.js handles the original landing page, sign-in and six-step onboarding.
+- shipswap-workspace.js renders the expanded dashboard and live member workspace.
+- workspace-upgrade.css adds the bento-style design system and responsive workspace layout.
+- .github/workflows/deploy.yml builds the Pages artifact and publishes it in a separate job.
 
-## Supabase project
+## Shared backend configuration
 
-- Project name: `Shipswap`
-- Project ref: `hmcywsxpuwhbisdcvmiw`
-- Project URL: `https://hmcywsxpuwhbisdcvmiw.supabase.co`
-- Browser configuration: `supabase-client.js`
+The browser client is configured in supabase-client.js and points to the same Lovable Cloud Supabase project used by the Lovable frontend. It contains only a **publishable key**, which is intended for browser use.
 
-The browser client contains only the project's **publishable key**, which is designed for public application code. Never put a Supabase secret key or service-role key in this repository or any browser bundle.
+**Never put a Supabase secret key or service-role key in this repository or any browser bundle.** The Lovable app's server-side service-role key remains server-side and is not used by this static site.
 
-### Database tables
+### Shared tables used by the two frontends
 
 | Table | Purpose |
 |---|---|
-| `profiles` | Builder identity, skill confidence, goals, interests, availability, and collaboration style |
-| `ships` | Project goal, stage, progress, creator, weekly commitment, capacity, category, and interests |
-| `ship_roles` | Specific roles and openings needed by each Ship |
-| `ship_conversations` | Deliberate pre-application conversations between a builder and Team Head |
-| `ship_messages` | Private messages in those pre-application conversations |
-| `ship_interest_requests` | Formal request to join a Ship, reviewed by its Team Head |
-| `ship_members` | Active crew membership created after acceptance |
-| `ship_workspace_messages` | Messages visible only to a Ship owner and accepted crew members |
+| profiles | Builder identity, structured skills, goals, interests, availability, profile headline and onboarding completion |
+| ships | Project descriptions, stages, progress, role needs, visibility, collaboration type and crew target |
+| ship_members | Ship owner and accepted crew memberships |
+| conversations | Private pre-join conversation between a member and a Ship owner |
+| messages | Messages inside those conversations |
+| join_requests | Formal interest requests and Team Head decisions |
+| saved_ships | A member's saved Ship shortlist |
+| notifications | Shared notification inbox |
+| ship_tasks | Next steps and task status inside a Ship workspace |
 
-Every application table has RLS enabled. Published Ships and their role descriptions are discoverable; profile-directory access requires sign-in and respects each profile's `is_public` flag. Profile changes are scoped to their owner. Conversation messages are restricted to their two participants. Interest requests can only be submitted by the requester, and only that Ship's Team Head can accept or decline. Accepting a request creates a crew membership through a database trigger; clients cannot directly add themselves to a crew.
+The current GitHub frontend uses these Lovable schema names and structures; it no longer writes to the original GitHub-only ship_roles, ship_conversations, ship_interest_requests or ship_workspace_messages tables.
 
-The two trigger functions have browser RPC execution revoked. The Supabase security check was run after setup.
+### Legacy backend
 
-## Frontend functionality
+The original standalone Supabase project named Shipswap (project ref hmcywsxpuwhbisdcvmiw) is **not used by the current frontend after the shared-backend switch**. It has been left untouched as a legacy backup. No rows or authentication credentials were copied from it. Accounts that existed only in that old project must be recreated or separately migrated before they can sign in to the shared workspace; the same email address alone does not automatically move an account between Supabase projects.
 
-### Landing page
-- Ship Swap branding and IDEA → PEOPLE → BUILD → SHIP.
-- Responsive landing page, sticky navigation, and original CSS ship/crew illustration.
-- How It Works, example Ships, Skill Swap, Ship Profile / proof-of-work, and final CTA.
+## What the GitHub Pages website now includes
 
-### Account and Ship Profile
-- Email/password sign-up and sign-in through Supabase Auth.
-- Six-step onboarding: identities, grouped skills with optional confidence levels, goals, interests, weekly availability and preferred times, and collaboration style.
-- Profile is saved to Supabase on completion. The browser also keeps a local draft to make the flow resilient.
-- Sign-out and profile editing.
+### Public landing page
 
-### Live Ships and collaboration
-- Create and publish a Ship with goal, category, stage, weekly commitment, team capacity, interests, and role slots.
-- Discover published Ships and public builder profiles.
-- Personalized, deterministic match percentages with explanations based on selected interests and complementary skills.
-- Open a Ship and start a private conversation with its Team Head.
-- Send an Interest Request only after the conversation contains a message.
-- Team Head inbox supports accept or decline. Acceptance activates the member record.
-- Accepted builders and the Team Head can access the Ship Crew Workspace chat.
+- Ship Swap identity and the IDEA → PEOPLE → BUILD → SHIP journey.
+- Responsive hero illustration, sticky navigation, project inspiration, SkillSwap, proof-of-work profile section and final call to action.
+- A polished bento-inspired visual system that works on desktop, tablet and mobile.
 
-### Demo data
-If no community Ship or other public builder profile exists yet, discovery shows clearly illustrative sample Ships/people so a new account does not land on an empty screen. They are not live users or actual listings. Live listings and profiles replace the sample recommendations when available.
+### Account and Builder Profile
 
-## Required Supabase Auth URL configuration
+- Email/password sign-up and sign-in through the shared Supabase Auth project.
+- Six-step onboarding: identity, skills with optional confidence levels, goals, interests, weekly availability and preferred times, and collaboration style.
+- Profile data stored in the same profiles table as Shipmates & Ideas.
+- Profile editing and sign-out.
 
-Hosted Supabase email confirmation is enabled by default. The sign-up code redirects to the page where the user started registration, so that URL must be allow-listed.
+### Member workspace
 
-In **Supabase Dashboard → Authentication → URL Configuration**:
+- Dashboard with profile progress, Ships led, crews joined, requests and recommended opportunities.
+- Opportunities and Explore pages with search, category filtering and saved Ships.
+- Transparent skill-based match suggestions (a deterministic heuristic, not an AI model).
+- People directory based on completed member profiles; sample people are not shown as real users.
+- SkillSwap suggestions for complementary skills.
+- My Ships, interest request inbox, saved Ships, conversations, notifications, Builder Profile and Settings.
+- Create and publish Ships using the same ships schema as Lovable.
+- Talk to the Team Head, send an interest request after starting a conversation, accept/decline requests, and add accepted members to a crew.
+- Crew task list backed by ship_tasks.
 
-1. Set the Site URL to the deployed website URL once GitHub Pages is enabled.
-2. Add the exact production URL to Redirect URLs.
-3. For local development, also add the local URL you use, such as `http://127.0.0.1:5500/**` or `http://localhost:5500/**`.
+The Lovable workspace has additional React-side components. The GitHub frontend uses the same backend records but its UI is a separately implemented client—not a copy of the Lovable source tree.
 
-For this repository, the default GitHub Pages URL (after Pages is enabled) is expected to be:
+## Authentication redirect setup
 
-`https://parthpantfrompython.github.io/Shipswap/`
+For email confirmation links to return to the GitHub Pages website, its URL must be allow-listed in the shared Lovable Cloud Supabase Auth redirect configuration.
 
-Add that exact URL to Redirect URLs and set it as the Site URL if that is the chosen production URL. If you deploy somewhere else, use that domain instead.
+Add:
 
-## Run locally
+https://parthpantfrompython.github.io/Shipswap/
 
-Open `index.html` directly or serve the repository root with a local static server. For example, with VS Code Live Server use `http://127.0.0.1:5500/` and add that exact pattern to Supabase Redirect URLs before testing email confirmation.
+to the shared backend's **Authentication → URL Configuration → Redirect URLs**. Keep the Lovable app's existing redirect URLs too. The GitHub Pages sign-up flow requests a redirect back to the page where sign-up began, but the backend still has to allow that URL.
+
+## Age range and safety boundaries
+
+The design and language are intended to welcome people aged 10 and up without treating the product as a children's game. The workspace includes privacy reminders and encourages younger members to involve a parent or trusted adult.
+
+**This UI reminder is not a complete child-safety or legal-compliance system.** Before inviting children to use public profiles or private collaboration features, the product still needs server-enforced age/guardian controls, age-appropriate visibility and messaging rules, reporting/blocking, moderation workflows, and a tested escalation process. Do not describe the platform as COPPA-compliant or fully child-safe until those controls have actually been implemented and reviewed.
 
 ## Deploy with GitHub Pages
 
-1. Open **Settings → Pages** in this repository.
-2. Select **Deploy from a branch**.
-3. Choose the `main` branch and `/(root)` folder.
-4. Save and wait for the GitHub Pages deployment to complete.
-5. Add the resulting website URL to Supabase Auth's Redirect URLs as described above.
+The .github/workflows/deploy.yml workflow runs on pushes to main. It packages the static site in a build job, then publishes the artifact in a separate deploy job.
 
-## Current boundaries / next production work
+Deployment history: https://github.com/ParthPantfromPython/Shipswap/actions
 
-The account, profile, Ship creation, role slots, conversations, interest requests, approvals, memberships, and crew message storage use the real Supabase project. This is still an early product release, not a full production collaboration suite. It does not yet include password-reset UX, profile-photo upload, notification delivery, realtime message subscriptions, project task boards, milestone management, contribution verification, report/moderation tools, or a polished dedicated Ship workspace beyond crew chat. Matching is a deterministic starting heuristic, not an ML model.
+## Verification boundaries
 
-Ship Swap is built around one idea: the right crew can make a good idea possible — without money being the thing that decides who gets to build.
+The JavaScript files have been checked for syntax, the HTML has been checked for duplicate IDs and correct script loading order, and the workspace code has been checked against the Lovable schema types. A live end-to-end test with two real member accounts and a live browser visual inspection has not yet been completed.
+
+Ship Swap is built around one idea: the right crew can make a good idea possible—without money or popularity deciding who gets to build.
