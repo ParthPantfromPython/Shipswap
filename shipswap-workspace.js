@@ -181,7 +181,7 @@ function dashboardPage(){
       '<div class="ws-footnote">All listings shown here are real Ships from member accounts. Example concepts on the public landing page are clearly labelled as examples.</div>'].join("");
   }
   function explorePage(){
-    const ships=filterShips(state.ships);
+    const ships=filterShips(state.ships.filter(s=>s.status!=="archived"||mine(s)));
     return ['<section class="ws-page-intro"><div><p class="ws-kicker">OPEN WATERS</p><h2>Explore Ships</h2><p>Browse real member projects at every stage, from first idea to launch.</p></div><span class="ws-count-pill">'+ships.length+' projects</span></section><div class="ws-filter-row">'+searchBox("Search real Ships…")+'</div>',
       ships.length?'<div class="ws-card-grid">'+ships.map(s=>shipCard(s)).join("")+'</div>':'<div class="ws-empty"><span>⚓</span><h3>The harbor is quiet for now</h3><p>When members publish public Ships, they will appear here.</p></div>'].join("");
   }
@@ -279,7 +279,7 @@ function profilePage(){
     return [
       '<section class="ws-page-intro"><div><p class="ws-kicker">PROOF OF WORK, NOT POPULARITY</p><h2>Your Builder Profile</h2><p>Show the skills you bring, what you are learning, and the completed work assigned to you.</p></div><button class="ws-button ws-button-soft" data-ws-action="edit-onboarding">Edit full profile</button></section>',
       '<div class="ws-profile-hero"><div class="ws-profile-avatar">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"S").trim().charAt(0).toUpperCase()))+'</div><div><h3>'+esc(p.display_name||"Ship Swap builder")+'</h3><p>'+esc(p.headline||"Curious builder · Ship Swap")+'</p><span>'+esc((p.identities||[]).join(" · ")||"Your builder journey starts here")+'</span></div><div class="ws-profile-work-count"><b>'+completed.length+'</b><small>completed tasks</small></div></div>',
-      '<form class="ws-panel ws-profile-form" data-ws-form="profile"><label>Display name<input name="display_name" maxlength="80" value="'+esc(p.display_name||"")+'" required></label><label>Headline<input name="headline" maxlength="120" value="'+esc(p.headline||"")+'" placeholder="A short introduction"></label><label class="ws-check-row"><input type="checkbox" name="is_public" '+(p.is_public===false?"":"checked")+'> Show my profile in the People directory</label><p class="ws-form-note">Only share skills and interests. Do not add your phone number, address, school or private contact details.</p><button class="ws-button ws-button-primary">Save profile</button></form>',
+      '<form class="ws-panel ws-profile-form" data-ws-form="profile"><label>Display name<input name="display_name" maxlength="80" value="'+esc(p.display_name||"")+'" required></label><label>Headline<input name="headline" maxlength="120" value="'+esc(p.headline||"")+'" placeholder="A short introduction"></label><p class="ws-form-note">Your completed Builder Profile can appear in the signed-in People directory. Only share skills and interests—never add your phone number, home address, school or private contact details.</p><button class="ws-button ws-button-primary">Save profile</button></form>',
       '<div class="ws-profile-grid"><section class="ws-panel"><h3>Identity</h3><div class="ws-chip-row">'+(p.identities||[]).map(x=>'<span class="ws-chip">'+esc(x)+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Skills</h3><div class="ws-chip-row">'+skillRows().map(x=>'<span class="ws-chip">'+esc(x.name)+' · '+esc(x.confidence||"Learning")+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Interests</h3><div class="ws-chip-row">'+(p.interests||[]).map(x=>'<span class="ws-chip ws-chip-pink">'+esc(x)+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Your rhythm</h3><p>'+esc(p.availability||"Not added")+' · '+esc((p.times||[]).join(", ")||"Flexible")+' · '+esc(p.collab_style||"Not added")+'</p></section></div>',
       '<section class="ws-panel ws-contribution-panel"><div class="ws-section-heading"><div><p class="ws-kicker">YOUR CONTRIBUTION TRAIL</p><h2>Work you have completed</h2></div><span class="ws-count-pill">'+completed.length+' done</span></div>'+(contributionCards||'<div class="ws-empty-inline">Completed tasks assigned to you will appear here. Pick up a task in a crew workspace to start building your trail.</div>')+'</section>',
       '<section class="ws-panel ws-profile-active"><div class="ws-section-heading"><div><p class="ws-kicker">KEEP YOUR MOMENTUM</p><h2>Tasks still in progress</h2></div><button class="ws-text-link" data-ws-page="my-work">Open My Work ↗</button></div><p>'+active.length+' assigned tasks are still open.</p></section>'
@@ -571,7 +571,7 @@ async function createTask(form){
   }
   async function saveProfile(form){
     const fd=new FormData(form);
-    const patch={display_name:String(fd.get("display_name")||"").trim(),headline:String(fd.get("headline")||"").trim(),is_public:fd.get("is_public")==="on",updated_at:new Date().toISOString()};
+    const patch={display_name:String(fd.get("display_name")||"").trim(),headline:String(fd.get("headline")||"").trim(),updated_at:new Date().toISOString()};
     const {error}=await db.from("profiles").update(patch).eq("id",state.uid);
     if(error){toast("Could not update profile: "+error.message);return;}
     state.profile={...state.profile,...patch};toast("Profile saved.");render();
@@ -600,7 +600,7 @@ async function createTask(form){
       case "signout":await db.auth.signOut();closeModal();window.location.reload();break;
       case "archive-ship":
         if(state.activeShip&&mine(state.activeShip)&&window.confirm("Archive this Ship? It will stop appearing in open Opportunities.")){
-          const {error}=await db.from("ships").update({looking_for_crew:false,visibility:"private",updated_at:new Date().toISOString()}).eq("id",state.activeShip.id);
+          const {error}=await db.from("ships").update({looking_for_crew:false,status:"archived",updated_at:new Date().toISOString()}).eq("id",state.activeShip.id);
           if(error){toast("Could not archive this Ship: "+error.message);break;}
           closeModal();toast("Ship archived. You can still access it from My Ships.");await refresh();setPage("my-ships");
         }
