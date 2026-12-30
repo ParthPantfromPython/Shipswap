@@ -121,6 +121,35 @@
     <section class="final-cta"><div class="final-cta-inner section-shell"><div class="cta-ship-mark">✳</div><div class="eyebrow eyebrow-light"><span class="eyebrow-mark"></span> THE WATER'S FINE</div><h2>Have an idea?<br>Find your <em>people.</em></h2><p>Start with what you know. Meet the people who bring what you're missing. Make something that matters.</p><button class="button button-coral" data-start>Start Building <span>↗</span></button><div class="cta-route">IDEA <b>→</b> PEOPLE <b>→</b> BUILD <b>→</b> SHIP</div></div></section>
   </main>
 
+
+  <section class="experience-view auth-view" id="authView" hidden aria-label="Ship Swap account">
+    <div class="experience-top">
+      <a href="#" class="brand brand-light" data-home><span class="brand-symbol"><svg viewBox="0 0 44 44" fill="none"><path d="M7 29.5 22 36l15-6.5-5-17.8L22 5 12 11.7 7 29.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.7 22 18l10-6.3M22 18v18M7 29.5l15-11.5 15 12M16 8.9l6 9.1 6-9.1" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a>
+      <button class="save-exit" data-home>Back to website <span>↗</span></button>
+    </div>
+    <div class="auth-shell">
+      <div class="auth-story">
+        <div class="eyebrow"><span class="eyebrow-mark"></span> A CREW STARTS WITH YOU</div>
+        <h1>Bring your<br>skills on <em>board.</em></h1>
+        <p>Make your Ship Profile, find people who complement your strengths, and build something real together.</p>
+        <div class="auth-route">IDEA <b>→</b> PEOPLE <b>→</b> BUILD <b>→</b> SHIP</div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-card-head"><span class="eyebrow"><span class="eyebrow-mark"></span> YOUR SHIP SWAP ACCOUNT</span><h2 id="authTitle">Create your account</h2><p id="authDescription">A home for your skills, ideas, and collaborations.</p></div>
+        <form id="authForm">
+          <div class="auth-field" id="authNameField"><label for="authName">YOUR NAME</label><input id="authName" name="displayName" autocomplete="name" maxlength="80" placeholder="e.g. Alex Morgan" required></div>
+          <div class="auth-field"><label for="authEmail">EMAIL ADDRESS</label><input id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+          <div class="auth-field"><label for="authPassword">PASSWORD</label><input id="authPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></div>
+          <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+          <button class="button button-coral auth-submit" id="authSubmit" type="submit">Create account <span>↗</span></button>
+        </form>
+        <div class="auth-toggle"><span id="authToggleText">Already have an account?</span><button type="button" id="authModeToggle">Sign in</button></div>
+        <p class="auth-privacy">Your Ship Profile is stored in your Ship Swap account. Your email is used for sign-in and is not shown in the public builder directory.</p>
+      </div>
+    </div>
+    <div class="experience-footer"><span>BUILT FOR PEOPLE WHO BUILD.</span><span>SECURE SIGN-IN · YOUR PROFILE, YOUR CONTRIBUTION.</span></div>
+  </section>
+
   <section class="experience-view" id="onboardingView" hidden aria-label="Create your Ship Profile">
     <div class="experience-top"><a href="#" class="brand brand-light" data-home><span class="brand-symbol"><svg viewBox="0 0 44 44" fill="none"><path d="M7 29.5 22 36l15-6.5-5-17.8L22 5 12 11.7 7 29.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.7 22 18l10-6.3M22 18v18M7 29.5l15-11.5 15 12M16 8.9l6 9.1 6-9.1" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a><button class="save-exit" id="saveExit">Save & exit <span>↗</span></button></div>
     <div class="onboarding-shell"><div class="onboarding-topline"><span id="stepCounter">01 / 06</span><span>YOUR SHIP PROFILE</span></div><div class="progress-steps" id="progressSteps" aria-label="Onboarding progress"><i class="current"></i><i></i><i></i><i></i><i></i><i></i></div><div class="onboarding-content" id="onboardingContent" aria-live="polite"></div><div class="onboarding-controls"><button class="back-button" id="stepBack" disabled>← <span>Back</span></button><span class="step-helper" id="stepHelper">A few quick steps. Your answers stay on this device.</span><button class="button button-coral continue-button" id="stepContinue">Continue <span>→</span></button></div></div>
@@ -128,10 +157,10 @@
   </section>
 
   <section class="experience-view discovery-view" id="discoveryView" hidden aria-label="Your personalized Ship Swap discovery">
-    <div class="discovery-top"><a href="#" class="brand brand-light" data-home><span class="brand-symbol"><svg viewBox="0 0 44 44" fill="none"><path d="M7 29.5 22 36l15-6.5-5-17.8L22 5 12 11.7 7 29.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.7 22 18l10-6.3M22 18v18M7 29.5l15-11.5 15 12M16 8.9l6 9.1 6-9.1" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a><div class="discovery-nav"><span class="demo-note"><i></i> PERSONALIZED DEMO</span><button class="edit-profile" id="editProfile">Edit Ship Profile ↗</button></div></div>
+    <div class="discovery-top"><a href="#" class="brand brand-light" data-home><span class="brand-symbol"><svg viewBox="0 0 44 44" fill="none"><path d="M7 29.5 22 36l15-6.5-5-17.8L22 5 12 11.7 7 29.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 11.7 22 18l10-6.3M22 18v18M7 29.5l15-11.5 15 12M16 8.9l6 9.1 6-9.1" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="brand-name">ship<span>swap</span><sup>®</sup></span></a><div class="discovery-nav"><span class="demo-note" id="discoveryStatus"><i></i> CONNECTED TO SHIP SWAP</span><button class="edit-profile" id="editProfile">Edit Ship Profile ↗</button><button class="edit-profile" id="signOut">Sign out ↗</button></div></div>
     <div class="discovery-wrap"><div class="discovery-welcome"><div class="eyebrow"><span class="eyebrow-mark"></span> YOUR DECK IS READY</div><h1>Welcome aboard,<br><em id="welcomeName">Builder.</em></h1><p>We found a few places where your skills and interests could make a real difference.</p></div>
       <div class="discovery-profile-strip" id="discoveryProfileStrip"></div>
-      <div class="discovery-section-head"><div><div class="eyebrow"><span class="eyebrow-mark"></span> YOUR NEXT POSSIBLE SHIPS</div><h2>Ships worth a <em>closer look.</em></h2></div><span class="demo-note"><i></i> MOCK MATCHES · NOT LIVE</span></div><div class="recommended-ships" id="recommendedShips"></div>
+      <div class="discovery-section-head"><div><div class="eyebrow"><span class="eyebrow-mark"></span> YOUR NEXT POSSIBLE SHIPS</div><h2>Ships worth a <em>closer look.</em></h2></div><span class="demo-note"><i></i> MOCK MATCHES · NOT LIVE</span></div><div class="recommended-ships" id="recommendedShips"></div><div class="ship-create-row"><div><strong>Have an idea of your own?</strong><p>Give it a clear destination and invite the right crew to help you ship it.</p></div><button class="button button-dark" id="createShipButton">Create a Ship <span>↗</span></button></div><section class="team-requests-section" id="teamRequestsSection" hidden><div class="discovery-section-head"><div><div class="eyebrow"><span class="eyebrow-mark"></span> YOUR CREW INBOX</div><h2>Interest requests for <em>your Ships.</em></h2></div></div><div class="team-requests-list" id="teamRequestsList"></div></section>
       <div class="discovery-section-head people-head"><div><div class="eyebrow"><span class="eyebrow-mark"></span> PEOPLE WHO COMPLETE YOUR CREW</div><h2>Meet your <em>kind of people.</em></h2></div></div><div class="recommended-people" id="recommendedPeople"></div>
       <div class="discovery-bottom"><div><strong>This is your starting point.</strong><p>As Ship Swap grows, these matches will come from real Ships, real availability, and real contributions.</p></div><button class="button button-dark" id="returnLanding">Back to Ship Swap <span>↗</span></button></div>
     </div><div class="experience-footer"><span>IDEA → PEOPLE → BUILD → SHIP</span><span>DEMO DISCOVERY IS GENERATED FROM YOUR LOCAL PROFILE.</span></div>
