@@ -6,7 +6,7 @@
   const state={
     uid:null,user:null,profile:null,ships:[],people:[],members:[],requests:[],saved:[],
     conversations:[],notifications:[],page:"dashboard",search:"",category:"",requestTab:"incoming",
-    activeShip:null,activeConversation:null,messages:[],tasks:[],modal:null,loadError:""
+    activeShip:null,activeConversation:null,messages:[],tasks:[],activeCrew:[],workTasks:[],stageFilter:"",modal:null,loadError:""
   };
   const esc=(v)=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const skillRows=()=>Array.isArray(state.profile&&state.profile.skills)?state.profile.skills:[];
@@ -22,7 +22,7 @@
   const pageNames=[
     ["dashboard","⌂","Dashboard"],["opportunities","✦","Opportunities"],["explore","⌕","Explore"],
     ["match","✧","Skill matches"],["people","♧","People"],["skillswap","⇄","SkillSwap"],
-    ["my-ships","⚓","My Ships"],["saved","♡","Saved Ships"],["requests","✉","Requests"],["messages","▤","Messages"],["profile","◉","Profile"],
+    ["my-ships","⚓","My Ships"],["my-work","▣","My Work"],["saved","♡","Saved Ships"],["requests","✉","Requests"],["messages","▤","Messages"],["profile","◉","Profile"],
     ["notifications","♢","Notifications"],["settings","⚙","Settings"],["settings","⚙","Settings"]
   ];
   const scoreShip=(ship)=>{
@@ -43,7 +43,7 @@
     if(error){console.warn("Ship Swap "+label+" failed:",error.message);state.loadError=state.loadError||label+" could not be loaded.";return [];}
     return data||[];
   }
-  async function loadData(){
+async function loadData(){
     if(!db)throw new Error("The shared database client did not load. Refresh the page.");
     const auth=await db.auth.getUser();
     if(auth.error||!auth.data.user)throw new Error("Please sign in to open your Ship Swap workspace.");
@@ -60,7 +60,7 @@
     }
     state.profile=profileResult.data;
     const [ships,people,saved,requests,members,conversations,notifications]=await Promise.all([
-      safeQuery(db.from("ships").select("*").eq("visibility","public").order("created_at",{ascending:false}).limit(150),"Ships"),
+      safeQuery(db.from("ships").select("*").order("created_at",{ascending:false}).limit(150),"Ships"),
       safeQuery(db.from("profiles").select("*").eq("onboarding_completed",true).limit(200),"People"),
       safeQuery(db.from("saved_ships").select("ship_id").eq("user_id",state.uid),"Saved Ships"),
       safeQuery(db.from("join_requests").select("*").order("created_at",{ascending:false}).limit(250),"Requests"),
@@ -77,6 +77,15 @@
     state.members=members;
     state.conversations=conversations;
     state.notifications=notifications;
+    const myShipIds=[...new Set([
+      ...state.ships.filter(s=>mine(s)).map(s=>s.id),
+      ...state.members.map(m=>m.ship_id)
+    ])];
+    state.workTasks=myShipIds.length?await safeQuery(
+      db.from("ship_tasks").select("*").in("ship_id",myShipIds).eq("assignee_id",state.uid).order("updated_at",{ascending:false}).limit(150),
+      "My work"
+    ):[];
+
   }
   function shell(){
     const active=state.page;
@@ -118,6 +127,7 @@
     if(state.page==="people")return peoplePage();
     if(state.page==="skillswap")return skillSwapPage();
     if(state.page==="my-ships")return myShipsPage();
+    if(state.page==="my-work")return myWorkPage();
     if(state.page==="saved")return savedPage();
     if(state.page==="requests")return requestsPage();
     if(state.page==="messages")return messagesPage();
@@ -125,19 +135,32 @@
     if(state.page==="notifications")return notificationsPage();
     return settingsPage();
   }
-  function dashboardPage(){
+function dashboardPage(){
     const name=state.profile&&state.profile.display_name||"Builder";
     const joined=myShips();
     const owned=state.ships.filter(mine);
     const sent=state.requests.filter(r=>r.user_id===state.uid);
     const received=state.requests.filter(r=>r.user_id!==state.uid&&owned.some(s=>s.id===r.ship_id)&&r.status==="pending");
     const completion=profileCompletion();
-    const picks=liveShips().filter(s=>!mine(s)).map(s=>({s,score:scoreShip(s).score})).sort((a,b)=>b.score-a.score).slice(0,3);
-    return ['<section class="ws-welcome"><div><p class="ws-kicker">GOOD TO HAVE YOU ABOARD</p><h2>Welcome, '+esc(name.split(/\s+/)[0])+' <span>✦</span></h2><p>Your skills, interests and ideas all have a place here. Start with one small contribution.</p><div class="ws-welcome-actions"><button class="ws-button ws-button-light" data-ws-page="opportunities">Find a Ship ↗</button><button class="ws-text-link" data-ws-action="create-ship">I have an idea to share</button></div></div><div class="ws-welcome-art" aria-hidden="true"><div class="ws-orbit ws-orbit-one"></div><div class="ws-orbit ws-orbit-two"></div><div class="ws-boat">⚓</div><span class="ws-art-star star-a">✦</span><span class="ws-art-star star-b">✳</span></div></section>',
-      '<div class="ws-stats-grid">'+stat(owned.length,"Ships you lead","⚓","blue")+stat(joined.length,"Crews you are part of","♧","pink")+stat(sent.length,"Requests sent","↗","violet")+stat(received.length,"Requests to review","✉","yellow")+'</div>',
+    const completed=(state.workTasks||[]).filter(t=>t.status==="done");
+    const activeTasks=(state.workTasks||[]).filter(t=>t.status!=="done");
+    const picks=liveShips().filter(s=>!mine(s)&&s.looking_for_crew!==false).map(s=>({s,score:scoreShip(s).score})).sort((a,b)=>b.score-a.score).slice(0,3);
+    const myTasks=activeTasks.slice(0,4).map(t=>{
+      const ship=state.ships.find(s=>s.id===t.ship_id);
+      return '<button class="ws-next-task" data-ws-open-ship="'+esc(t.ship_id)+'"><span class="ws-task-dot"></span><span><b>'+esc(t.title)+'</b><small>'+esc(ship&&ship.title||"Your Ship")+'</small></span><span class="ws-task-status">'+esc(t.status==="in_progress"?"In progress":"To do")+'</span></button>';
+    }).join("");
+    const recent=completed.slice(0,3).map(t=>{
+      const ship=state.ships.find(s=>s.id===t.ship_id);
+      return '<div class="ws-mini-activity"><span class="ws-done-mark">✓</span><span><b>'+esc(t.title)+'</b><small>'+esc(ship&&ship.title||"Ship")+' · Completed</small></span></div>';
+    }).join("");
+    return [
+      '<section class="ws-welcome"><div><p class="ws-kicker">GOOD TO HAVE YOU ABOARD</p><h2>Welcome, '+esc(name.split(/\s+/)[0])+' <span>✦</span></h2><p>Your skills, interests and ideas all have a place here. Start with one small contribution and build momentum with your crew.</p><div class="ws-welcome-actions"><button class="ws-button ws-button-light" data-ws-page="opportunities">Find a Ship ↗</button><button class="ws-text-link" data-ws-action="create-ship">I have an idea to share</button></div></div><div class="ws-welcome-art" aria-hidden="true"><div class="ws-orbit ws-orbit-one"></div><div class="ws-orbit ws-orbit-two"></div><div class="ws-boat">⚓</div><span class="ws-art-star star-a">✦</span><span class="ws-art-star star-b">✳</span></div></section>',
+      '<div class="ws-stats-grid">'+stat(owned.length,"Ships you lead","⚓","blue")+stat(joined.length,"Crews you are part of","♧","pink")+stat(sent.length,"Requests sent","↗","violet")+stat(received.length,"Requests to review","✉","yellow")+stat(completed.length,"Tasks completed","✓","green")+'</div>',
       '<div class="ws-section-heading"><div><p class="ws-kicker">YOUR NEXT STEP</p><h2>Ships that may fit you</h2></div><button class="ws-text-link" data-ws-page="opportunities">See all opportunities ↗</button></div>',
       picks.length?'<div class="ws-card-grid">'+picks.map(x=>shipCard(x.s)).join("")+'</div>':'<div class="ws-empty"><span>✦</span><h3>Your crew starts with one idea.</h3><p>There are no public Ships to recommend yet. Create a Ship or check back as more builders join.</p><button class="ws-button ws-button-primary" data-ws-action="create-ship">Create your first Ship</button></div>',
-      '<div class="ws-dashboard-lower"><section class="ws-panel"><div class="ws-section-heading"><div><p class="ws-kicker">PROFILE PROGRESS</p><h2>Your Builder Profile</h2></div><strong>'+completion+'%</strong></div>'+progress(completion)+'<p>Keep your skills, interests and availability up to date so your crew matches make sense.</p><button class="ws-text-link" data-ws-page="profile">Update profile ↗</button></section><section class="ws-panel ws-panel-accent"><p class="ws-kicker">A SHARED COMMUNITY</p><h2>Same account. Same Ships. Same conversations.</h2><p>The GitHub website and Shipmates & Ideas connect to the same Ship Swap data.</p><a class="ws-text-link" href="https://id-preview--482e2033-264a-4586-aac8-e1f46e9dc5dc.lovable.app" target="_blank" rel="noopener noreferrer">Open the alternate workspace ↗</a></section></div>'].join("");
+      '<div class="ws-dashboard-lower"><section class="ws-panel"><div class="ws-section-heading"><div><p class="ws-kicker">YOUR WORK QUEUE</p><h2>Next actions</h2></div><button class="ws-text-link" data-ws-page="my-work">Open My Work ↗</button></div>'+(myTasks||'<p class="ws-empty-inline">Nothing assigned to you yet. Open a Ship workspace to pick up a task.</p>')+'</section><section class="ws-panel"><div class="ws-section-heading"><div><p class="ws-kicker">PROOF OF WORK</p><h2>Recent contributions</h2></div><button class="ws-text-link" data-ws-page="profile">View profile ↗</button></div>'+(recent||'<p class="ws-empty-inline">Completed tasks assigned to you will build your contribution trail here.</p>')+'</section></div>',
+      '<div class="ws-dashboard-lower"><section class="ws-panel"><div class="ws-section-heading"><div><p class="ws-kicker">PROFILE PROGRESS</p><h2>Your Builder Profile</h2></div><strong>'+completion+'%</strong></div>'+progress(completion)+'<p>Keep your skills, interests and availability up to date so your crew matches make sense.</p><button class="ws-text-link" data-ws-page="profile">Update profile ↗</button></section><section class="ws-panel ws-panel-accent"><p class="ws-kicker">ONE SHARED COMMUNITY</p><h2>Same account. Same Ships. Same work.</h2><p>Your GitHub website and Shipmates & Ideas read and update the same Ship Swap records.</p><a class="ws-text-link" href="https://id-preview--482e2033-264a-4586-aac8-e1f46e9dc5dc.lovable.app" target="_blank" rel="noopener noreferrer">Open Shipmates & Ideas ↗</a></section></div>'
+    ].join("");
   }
   function searchBox(placeholder){
     return '<label class="ws-search"><span>⌕</span><input type="search" data-ws-search placeholder="'+esc(placeholder)+'" value="'+esc(state.search)+'"></label>';
@@ -146,14 +169,14 @@
     const q=state.search.trim().toLowerCase();
     return list.filter(s=>{
       const text=[s.title,s.tagline,s.description,s.category,...neededOf(s),...(s.interests||[])].join(" ").toLowerCase();
-      return (!q||text.includes(q))&&(!state.category||s.category===state.category);
+      return (!q||text.includes(q))&&(!state.category||s.category===state.category)&&(!state.stageFilter||String(s.stage||"").toLowerCase()===state.stageFilter.toLowerCase());
     });
   }
   function opportunitiesPage(){
     const ships=filterShips(liveShips().filter(s=>!mine(s))).map(s=>({s,score:scoreShip(s).score})).sort((a,b)=>b.score-a.score);
     const categories=[...new Set(liveShips().map(s=>s.category).filter(Boolean))].sort();
     return ['<section class="ws-page-intro"><div><p class="ws-kicker">FIND YOUR NEXT CREW</p><h2>Opportunities</h2><p>Explore real Ships, understand what the crew needs, and talk to the Team Head before asking to join.</p></div><span class="ws-count-pill">'+ships.length+' open Ships</span></section>',
-      '<div class="ws-filter-row">'+searchBox("Search projects, roles or interests…")+'<select class="ws-select" data-ws-category><option value="">All categories</option>'+categories.map(c=>'<option '+(state.category===c?"selected":"")+'>'+esc(c)+'</option>').join("")+'</select><button class="ws-button ws-button-soft" data-ws-page="requests">My requests</button></div>',
+      '<div class="ws-filter-row">'+searchBox("Search projects, roles or interests…")+'<select class="ws-select" data-ws-category><option value="">All categories</option>'+categories.map(c=>'<option '+(state.category===c?"selected":"")+'>'+esc(c)+'</option>').join("")+'</select><select class="ws-select" data-ws-stage><option value="">All stages</option>'+[...new Set(liveShips().map(s=>s.stage).filter(Boolean))].map(v=>'<option value="'+esc(v)+'" '+(state.stageFilter===v?"selected":"")+'>'+esc(v)+'</option>').join("")+'</select><button class="ws-button ws-button-soft" data-ws-page="requests">My requests</button></div>',
       ships.length?'<div class="ws-card-grid">'+ships.map(x=>shipCard(x.s)).join("")+'</div>':'<div class="ws-empty"><span>⌕</span><h3>No matching Ships yet</h3><p>Try another search or create a Ship of your own.</p><button class="ws-button ws-button-primary" data-ws-action="create-ship">Create a Ship</button></div>',
       '<div class="ws-footnote">All listings shown here are real Ships from member accounts. Example concepts on the public landing page are clearly labelled as examples.</div>'].join("");
   }
@@ -186,10 +209,33 @@
     return '<section class="ws-page-intro"><div><p class="ws-kicker">CONTRIBUTION IS THE CURRENCY</p><h2>SkillSwap</h2><p>Bring something you know, learn something new, and let the value flow both ways.</p></div></section>',
       rows.length?'<div class="ws-people-grid">'+rows.map(x=>'<article class="ws-person-card"><div class="ws-person-avatar">'+esc((x.p.display_name||"M").trim().charAt(0).toUpperCase())+'</div><h3>'+esc(x.p.display_name||"Member")+'</h3><p>'+esc(x.p.headline||"Ship Swap builder")+'</p><small>Could help you learn</small><div class="ws-chip-row">'+x.offer.slice(0,7).map(s=>'<span class="ws-chip ws-chip-pink">'+esc(s.name)+'</span>').join("")+'</div></article>').join("")+'</div>':'<div class="ws-empty"><span>⇄</span><h3>Complementary skills will show here</h3><p>As more members join and complete their profiles, we will suggest skills you could learn from each other.</p></div>';
   }
-  function myShipsPage(){
+function myShipsPage(){
     const list=myShips();
-    return ['<section class="ws-page-intro"><div><p class="ws-kicker">YOUR PROJECT FLEET</p><h2>My Ships</h2><p>See the projects you lead and the crews you have joined.</p></div><button class="ws-button ws-button-primary" data-ws-action="create-ship">＋ Create a Ship</button></section>',
-      list.length?'<div class="ws-card-grid">'+list.map(s=>shipCard(s,{mine:true})).join("")+'</div>':'<div class="ws-empty"><span>⚓</span><h3>Your first Ship starts here</h3><p>Share an idea, set a goal, and invite people with skills that complement yours.</p><button class="ws-button ws-button-primary" data-ws-action="create-ship">Create your first Ship</button></div>'].join("");
+    const owned=list.filter(s=>mine(s));
+    const joined=list.filter(s=>!mine(s));
+    const card=(ship)=>'<article class="ws-fleet-card"><div class="ws-fleet-top"><span class="ws-tag">'+esc(ship.category||"Project")+'</span><span class="ws-fleet-stage">'+esc(ship.stage||"Idea")+'</span></div><h3>'+esc(ship.title)+'</h3><p>'+esc(ship.tagline||ship.description||"A Ship in your fleet.")+'</p><div class="ws-progress-label"><span>PROJECT PROGRESS</span><b>'+Math.round(Number(ship.progress)||0)+'%</b></div>'+progress(ship.progress)+'<div class="ws-fleet-actions"><button class="ws-button ws-button-primary" data-ws-open-ship="'+esc(ship.id)+'">Open workspace ↗</button><span>'+esc(mine(ship)?"Team Head":"Crew member")+'</span></div></article>';
+    return [
+      '<section class="ws-page-intro"><div><p class="ws-kicker">YOUR PROJECT FLEET</p><h2>My Ships</h2><p>Manage the projects you lead and follow the crews you have joined.</p></div><button class="ws-button ws-button-primary" data-ws-action="create-ship">＋ Create a Ship</button></section>',
+      '<div class="ws-fleet-summary"><div><b>'+owned.length+'</b><span>Ships you lead</span></div><div><b>'+joined.length+'</b><span>Crews you joined</span></div><div><b>'+list.length+'</b><span>Total in your fleet</span></div></div>',
+      '<div class="ws-section-heading"><div><p class="ws-kicker">YOUR IDEAS, YOUR DIRECTION</p><h2>Ships you lead</h2></div></div>',
+      owned.length?'<div class="ws-fleet-grid">'+owned.map(card).join("")+'</div>':'<div class="ws-empty"><span>⚓</span><h3>Your first Ship starts here</h3><p>Share an idea, set a goal, and invite people with skills that complement yours.</p><button class="ws-button ws-button-primary" data-ws-action="create-ship">Create your first Ship</button></div>',
+      '<div class="ws-section-heading"><div><p class="ws-kicker">BUILD WITH OTHER PEOPLE</p><h2>Crews you joined</h2></div></div>',
+      joined.length?'<div class="ws-fleet-grid">'+joined.map(card).join("")+'</div>':'<div class="ws-empty ws-empty-compact"><span>♧</span><h3>No joined crews yet</h3><p>Explore opportunities and talk to a Team Head before sending an interest request.</p><button class="ws-button ws-button-soft" data-ws-page="opportunities">Find a crew ↗</button></div>'
+    ].join("");
+  }
+  function myWorkPage(){
+    const tasks=state.workTasks||[];
+    const groups=[["todo","To do"],["in_progress","In progress"],["done","Completed"]];
+    const counts=groups.map(([id,label])=>({id,label,rows:tasks.filter(t=>(t.status||"todo")===id)}));
+    return [
+      '<section class="ws-page-intro"><div><p class="ws-kicker">YOUR PERSONAL BUILD QUEUE</p><h2>My Work</h2><p>Tasks assigned to you across the Ships you lead or have joined. Completing work here adds to your proof-of-work profile.</p></div><span class="ws-count-pill">'+tasks.length+' assigned tasks</span></section>',
+      '<div class="ws-my-work-stats">'+counts.map(x=>'<div><b>'+x.rows.length+'</b><span>'+x.label+'</span></div>').join("")+'</div>',
+      '<div class="ws-my-work-columns">'+counts.map(group=>'<section class="ws-my-work-column"><div class="ws-my-work-head"><h3>'+group.label+'</h3><span>'+group.rows.length+'</span></div>'+(group.rows.length?group.rows.map(task=>{
+        const ship=state.ships.find(s=>s.id===task.ship_id);
+        return '<article class="ws-my-work-card"><b>'+esc(task.title)+'</b><small>'+esc(ship&&ship.title||"Ship")+'</small><div><span>'+esc(group.label)+'</span><button type="button" class="ws-text-link" data-ws-open-ship="'+esc(task.ship_id)+'">Open workspace ↗</button></div></article>';
+      }).join(""):'<p class="ws-empty-inline">No tasks in this column.</p>')+'</section>').join("")+'</div>',
+      '<div class="ws-footnote">Your work list is built from the shared Ship tasks table. Only tasks assigned to your account appear here.</div>'
+    ].join("");
   }
   function savedPage(){
     const list=state.ships.filter(s=>state.saved.includes(s.id));
@@ -222,9 +268,22 @@
     }
     return '<section class="ws-page-intro"><div><p class="ws-kicker">TALK BEFORE YOU JOIN</p><h2>Messages</h2><p>Conversations are linked to real Ships and member accounts.</p></div></section><div class="ws-messages-layout"><aside class="ws-conversation-list">'+(list||'<p class="ws-empty-inline">No conversations yet.</p>')+'</aside><section>'+thread+'</section></div>';
   }
-  function profilePage(){
+function profilePage(){
     const p=state.profile||{};
-    return '<section class="ws-page-intro"><div><p class="ws-kicker">PROOF OF WORK, NOT POPULARITY</p><h2>Your Builder Profile</h2><p>Keep your skills and interests up to date. Learning counts as a real starting point.</p></div><button class="ws-button ws-button-soft" data-ws-action="edit-onboarding">Edit full profile</button></section><form class="ws-panel ws-profile-form" data-ws-form="profile"><label>Display name<input name="display_name" maxlength="80" value="'+esc(p.display_name||"")+'" required></label><label>Headline<input name="headline" maxlength="120" value="'+esc(p.headline||"")+'" placeholder="A short introduction"></label><button class="ws-button ws-button-primary">Save profile</button></form><div class="ws-profile-grid"><section class="ws-panel"><h3>Identity</h3><div class="ws-chip-row">'+(p.identities||[]).map(x=>'<span class="ws-chip">'+esc(x)+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Skills</h3><div class="ws-chip-row">'+skillRows().map(x=>'<span class="ws-chip">'+esc(x.name)+' · '+esc(x.confidence||"Learning")+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Interests</h3><div class="ws-chip-row">'+(p.interests||[]).map(x=>'<span class="ws-chip ws-chip-pink">'+esc(x)+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Your rhythm</h3><p>'+esc(p.availability||"Not added")+' · '+esc((p.times||[]).join(", ")||"Flexible")+' · '+esc(p.collab_style||"Not added")+'</p></section></div>';
+    const completed=(state.workTasks||[]).filter(t=>t.status==="done");
+    const active=(state.workTasks||[]).filter(t=>t.status!=="done");
+    const contributionCards=completed.slice(0,12).map(t=>{
+      const ship=state.ships.find(s=>s.id===t.ship_id);
+      return '<article class="ws-contribution-item"><span class="ws-contribution-check">✓</span><div><b>'+esc(t.title)+'</b><small>'+esc(ship&&ship.title||"Ship")+' · Completed task</small></div><span class="ws-contribution-date">'+esc(new Date(t.updated_at||t.created_at).toLocaleDateString())+'</span></article>';
+    }).join("");
+    return [
+      '<section class="ws-page-intro"><div><p class="ws-kicker">PROOF OF WORK, NOT POPULARITY</p><h2>Your Builder Profile</h2><p>Show the skills you bring, what you are learning, and the completed work assigned to you.</p></div><button class="ws-button ws-button-soft" data-ws-action="edit-onboarding">Edit full profile</button></section>',
+      '<div class="ws-profile-hero"><div class="ws-profile-avatar">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"S").trim().charAt(0).toUpperCase()))+'</div><div><h3>'+esc(p.display_name||"Ship Swap builder")+'</h3><p>'+esc(p.headline||"Curious builder · Ship Swap")+'</p><span>'+esc((p.identities||[]).join(" · ")||"Your builder journey starts here")+'</span></div><div class="ws-profile-work-count"><b>'+completed.length+'</b><small>completed tasks</small></div></div>',
+      '<form class="ws-panel ws-profile-form" data-ws-form="profile"><label>Display name<input name="display_name" maxlength="80" value="'+esc(p.display_name||"")+'" required></label><label>Headline<input name="headline" maxlength="120" value="'+esc(p.headline||"")+'" placeholder="A short introduction"></label><label class="ws-check-row"><input type="checkbox" name="is_public" '+(p.is_public===false?"":"checked")+'> Show my profile in the People directory</label><p class="ws-form-note">Only share skills and interests. Do not add your phone number, address, school or private contact details.</p><button class="ws-button ws-button-primary">Save profile</button></form>',
+      '<div class="ws-profile-grid"><section class="ws-panel"><h3>Identity</h3><div class="ws-chip-row">'+(p.identities||[]).map(x=>'<span class="ws-chip">'+esc(x)+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Skills</h3><div class="ws-chip-row">'+skillRows().map(x=>'<span class="ws-chip">'+esc(x.name)+' · '+esc(x.confidence||"Learning")+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Interests</h3><div class="ws-chip-row">'+(p.interests||[]).map(x=>'<span class="ws-chip ws-chip-pink">'+esc(x)+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Your rhythm</h3><p>'+esc(p.availability||"Not added")+' · '+esc((p.times||[]).join(", ")||"Flexible")+' · '+esc(p.collab_style||"Not added")+'</p></section></div>',
+      '<section class="ws-panel ws-contribution-panel"><div class="ws-section-heading"><div><p class="ws-kicker">YOUR CONTRIBUTION TRAIL</p><h2>Work you have completed</h2></div><span class="ws-count-pill">'+completed.length+' done</span></div>'+(contributionCards||'<div class="ws-empty-inline">Completed tasks assigned to you will appear here. Pick up a task in a crew workspace to start building your trail.</div>')+'</section>',
+      '<section class="ws-panel ws-profile-active"><div class="ws-section-heading"><div><p class="ws-kicker">KEEP YOUR MOMENTUM</p><h2>Tasks still in progress</h2></div><button class="ws-text-link" data-ws-page="my-work">Open My Work ↗</button></div><p>'+active.length+' assigned tasks are still open.</p></section>'
+    ].join("");
   }
   function notificationsPage(){
     return ['<section class="ws-page-intro"><div><p class="ws-kicker">WHAT IS HAPPENING</p><h2>Notifications</h2><p>Updates about conversations, requests and crew activity.</p></div><button class="ws-button ws-button-soft" data-ws-action="mark-notifications">Mark all as read</button></section>',
@@ -247,7 +306,7 @@
     await render();
   }
   function setPage(page){
-    state.page=page;state.search="";state.category="";
+    state.page=page;state.search="";state.category="";state.stageFilter="";
     render();
     if(page==="messages"&&state.activeConversation)loadMessages(state.activeConversation);
   }
@@ -291,27 +350,72 @@
     closeModal();toast("Your Ship is live in the shared community.");
     await refresh();setPage("my-ships");
   }
-  async function openShip(shipId){
+  function taskBoardMarkup(tasks,crew,own){
+    const statuses=[["todo","To do"],["in_progress","In progress"],["done","Completed"]];
+    return '<section class="ws-task-room"><div class="ws-section-heading"><div><p class="ws-kicker">TURN PLANS INTO PROGRESS</p><h3>Crew task board</h3></div><span class="ws-count-pill">'+tasks.length+' tasks</span></div>'+
+      '<form class="ws-task-create" data-ws-form="task"><input name="title" maxlength="160" required placeholder="Add a clear next action…"><select name="assignee_id"><option value="">Unassigned</option>'+crew.map(p=>'<option value="'+esc(p.user_id)+'">'+esc(p.display_name)+(p.is_owner?" · Team Head":"")+'</option>').join("")+'</select><button class="ws-button ws-button-primary">Add task ＋</button></form>'+
+      '<div class="ws-kanban">'+statuses.map(([status,label])=>{
+        const rows=tasks.filter(t=>(t.status||"todo")===status);
+        return '<section class="ws-kanban-column ws-kanban-'+status+'"><div class="ws-kanban-head"><h4>'+label+'</h4><span>'+rows.length+'</span></div>'+(rows.length?rows.map(t=>{
+          return '<article class="ws-kanban-card"><b>'+esc(t.title)+'</b><small>Added '+esc(new Date(t.created_at).toLocaleDateString())+'</small><label>Assigned to<select data-ws-task-assignee="'+esc(t.id)+'"><option value="" '+(!t.assignee_id?"selected":"")+'>Unassigned</option>'+crew.map(p=>'<option value="'+esc(p.user_id)+'" '+(p.user_id===t.assignee_id?"selected":"")+'>'+esc(p.display_name)+'</option>').join("")+'</select></label><div class="ws-kanban-card-foot"><select aria-label="Task status" data-ws-task-status="'+esc(t.id)+'">'+statuses.map(([id,name])=>'<option value="'+id+'" '+((t.status||"todo")===id?"selected":"")+'>'+name+'</option>').join("")+'</select>'+(own?'<button type="button" class="ws-task-delete" data-ws-action="delete-task" data-id="'+esc(t.id)+'" aria-label="Delete task">×</button>':"")+'</div></article>';
+        }).join(""):'<p class="ws-empty-inline">Nothing here yet.</p>')+'</section>';
+      }).join("")+'</div><p class="ws-form-note">Assign tasks to active crew members, move them through the board and mark real work as complete.</p></section>';
+  }
+  function shipManagementMarkup(ship){
+    const stages=["idea","planning","building","prototype","beta","launched"];
+    if(ship.stage&&!stages.includes(String(ship.stage).toLowerCase()))stages.unshift(ship.stage);
+    const roles=neededOf(ship).join("\n");
+    return '<section class="ws-panel ws-ship-editor"><div class="ws-section-heading"><div><p class="ws-kicker">TEAM HEAD CONTROLS</p><h3>Manage this Ship</h3></div><span class="ws-owner-chip">Owner tools</span></div><form class="ws-ship-edit-form" data-ws-form="ship-update"><label>Ship name<input name="title" maxlength="80" required value="'+esc(ship.title)+'"></label><label>One-line direction<input name="tagline" maxlength="140" value="'+esc(ship.tagline||"")+'"></label><label>Project description<textarea name="description" minlength="20" maxlength="4000" required>'+esc(ship.description||ship.vision||"")+'</textarea></label><label>What has been built so far<textarea name="built_so_far" maxlength="2000" placeholder="Describe the prototype, research, designs or progress already made…">'+esc(ship.built_so_far||"")+'</textarea></label><div class="ws-form-grid"><label>Roadmap stage<select name="stage">'+stages.map(v=>'<option value="'+esc(v)+'" '+(String(ship.stage).toLowerCase()===v.toLowerCase()?"selected":"")+'>'+esc(v.charAt(0).toUpperCase()+v.slice(1))+'</option>').join("")+'</select></label><label>Progress (%)<input type="number" min="0" max="100" name="progress" value="'+Math.max(0,Math.min(100,Number(ship.progress)||0))+'"></label><label>Weekly commitment<select name="time_commitment">'+["1–3 hrs/week","3–7 hrs/week","7–15 hrs/week","15+ hrs/week","Flexible"].map(v=>'<option '+(ship.time_commitment===v?"selected":"")+'>'+v+'</option>').join("")+'</select></label><label>Crew target<input type="number" min="2" max="20" name="team_size_target" value="'+Math.max(2,Number(ship.team_size_target)||4)+'"></label></div><label>Roles needed (one per line)<textarea name="roles" placeholder="Frontend developer&#10;UI designer">'+esc(roles)+'</textarea></label><label>Interests (comma-separated)<input name="interests" value="'+esc((ship.interests||[]).join(", "))+'"></label><label class="ws-check-row"><input type="checkbox" name="looking_for_crew" '+(ship.looking_for_crew===false?"":"checked")+'> This Ship is currently looking for crew</label><button class="ws-button ws-button-primary">Save Ship changes ↗</button></form></section>';
+  }
+async function openShip(shipId){
     const ship=state.ships.find(s=>s.id===shipId);
     if(!ship){toast("This Ship is no longer available.");return;}
     state.activeShip=ship;
     const own=mine(ship),member=memberOf(ship.id)||own;
     const req=state.requests.find(r=>r.ship_id===ship.id&&r.user_id===state.uid);
     const conv=state.conversations.find(c=>c.ship_id===ship.id&&(c.member_id===state.uid||c.owner_id===state.uid));
-    let messages=[];
-    if(conv){const m=await db.from("messages").select("*").eq("conversation_id",conv.id).order("created_at",{ascending:true});messages=m.data||[];}
-    let tasks=[];
-    if(member){tasks=await safeQuery(db.from("ship_tasks").select("*").eq("ship_id",ship.id).order("created_at",{ascending:true}),"Crew tasks");}
+    const [crewRows,tasksResult,messagesResult]=await Promise.all([
+      safeQuery(db.from("ship_members").select("user_id,role,is_owner").eq("ship_id",ship.id),"Crew roster"),
+      member?safeQuery(db.from("ship_tasks").select("*").eq("ship_id",ship.id).order("created_at",{ascending:true}),"Crew tasks"):Promise.resolve([]),
+      conv?db.from("messages").select("*").eq("conversation_id",conv.id).order("created_at",{ascending:true}):Promise.resolve({data:[],error:null})
+    ]);
+    const crewIds=[...new Set(crewRows.map(m=>m.user_id))];
+    const crewProfiles=crewIds.length?await safeQuery(db.from("profiles").select("id,display_name,avatar_url,headline").in("id",crewIds),"Crew profiles"):[];
+    state.activeCrew=crewRows.map(m=>{
+      const person=crewProfiles.find(p=>p.id===m.user_id)||state.people.find(p=>p.id===m.user_id)||{};
+      return {...m,display_name:person.display_name||"Ship Swap member",avatar_url:person.avatar_url||null,headline:person.headline||""};
+    });
+    const tasks=tasksResult||[];
+    const messages=messagesResult&&messagesResult.data||[];
     const roleList=neededOf(ship);
-    const markup='<p class="ws-kicker">'+esc(ship.category||"PROJECT")+' · '+(own?"YOUR SHIP":"COMMUNITY SHIP")+'</p><h2 id="detailTitle">'+esc(ship.title)+'</h2><p>'+esc(ship.description||ship.vision||"The Team Head will add more details soon.")+'</p><div class="ws-modal-meta"><span>Stage: '+esc(ship.stage||"Idea")+'</span><span>Progress: '+esc(ship.progress||0)+'%</span><span>Time: '+esc(ship.time_commitment||"Flexible")+'</span><span>Crew target: '+esc(ship.team_size_target||4)+'</span></div><h3>Roles the crew needs</h3><div class="ws-chip-row">'+roleList.map(r=>'<span class="ws-chip">'+esc(r)+'</span>').join("")+'</div><p class="ws-form-note">Team Head: '+esc(ownerName(ship.created_by))+'</p>'+
-      (own?'<div class="ws-inline-note">You lead this Ship. Your crew tasks are below.</div>':member?'<div class="ws-inline-note">You are part of this crew. Welcome aboard.</div>':req?'<div class="ws-inline-note">Your request status: <b>'+esc(req.status)+'</b></div>':'<div class="ws-inline-note">Explore first, talk to the Team Head, then decide whether to send an interest request.</div>')+
+    const taskDone=tasks.filter(t=>t.status==="done").length;
+    const taskProgress=tasks.length?Math.round(taskDone/tasks.length*100):0;
+    const journal=Array.isArray(ship.contributions)?ship.contributions:[];
+    const teamMarkup='<section class="ws-panel ws-ship-team"><div class="ws-section-heading"><div><p class="ws-kicker">THE PEOPLE ON THIS SHIP</p><h3>Crew roster</h3></div><span class="ws-count-pill">'+state.activeCrew.length+' / '+esc(ship.team_size_target||4)+' crew</span></div><div class="ws-crew-grid">'+(state.activeCrew.map(p=>'<div class="ws-crew-person"><span class="ws-crew-avatar">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"M").charAt(0).toUpperCase()))+'</span><span><b>'+esc(p.display_name)+'</b><small>'+esc(p.is_owner?"Team Head":p.role||"Crew member")+'</small></span></div>').join("")||'<p class="ws-empty-inline">No crew members are listed yet.</p>')+'</div></section>';
+    const board=member?taskBoardMarkup(tasks,state.activeCrew,own):"";
+    const editor=own?shipManagementMarkup(ship):"";
+    const journalMarkup='<section class="ws-panel ws-ship-journal"><div class="ws-section-heading"><div><p class="ws-kicker">SHARED PROJECT LOG</p><h3>Ship journal</h3></div><span class="ws-count-pill">'+journal.length+' updates</span></div>'+(journal.length?'<div class="ws-journal-list">'+journal.slice(0,12).map(entry=>'<article class="ws-journal-entry"><span>✦</span><p>'+esc(entry)+'</p></article>').join("")+'</div>':'<p class="ws-empty-inline">The Team Head can post progress notes and decisions here. Updates are stored on the shared Ship record.</p>')+(own?'<form class="ws-journal-form" data-ws-form="ship-journal"><textarea name="entry" maxlength="800" required placeholder="Share a short progress update, decision or next milestone…"></textarea><button class="ws-button ws-button-primary">Post team update ↗</button></form>':"")+'</section>';
+    const conversation=conv&&!own?'<section class="ws-chat-box"><div class="ws-section-heading"><div><p class="ws-kicker">PRIVATE CONVERSATION</p><h3>Talk with the Team Head</h3></div><button class="ws-text-link" data-ws-action="refresh-messages">Refresh ↻</button></div><div class="ws-modal-messages">'+(messages.map(m=>'<div class="ws-message '+(m.sender_id===state.uid?"mine":"")+'">'+esc(m.body)+'<small>'+(m.sender_id===state.uid?"You":"Team Head")+'</small></div>').join("")||'<p class="ws-empty-inline">No messages yet.</p>')+'</div><form data-ws-form="modal-message"><textarea name="body" required maxlength="4000" placeholder="Write a thoughtful message…"></textarea><button class="ws-button ws-button-primary">Send message ↗</button></form></section>':"";
+    const markup='<div class="ws-ship-control-room">'+
+      '<div class="ws-ship-control-head"><div><p class="ws-kicker">'+esc(ship.category||"PROJECT")+' · '+(own?"YOUR SHIP":"COMMUNITY SHIP")+'</p><h2 id="detailTitle">'+esc(ship.title)+'</h2><p>'+esc(ship.tagline||ship.description||"A Ship in progress.")+'</p></div><span class="ws-ship-state">'+esc(ship.stage||"Idea")+'</span></div>'+
+      '<div class="ws-ship-progress-row"><div><span>SHIP PROGRESS</span><b>'+Math.round(Number(ship.progress)||0)+'%</b></div>'+progress(ship.progress)+'<small>'+taskDone+' of '+tasks.length+' tasks complete · '+taskProgress+'% task completion</small></div>'+
+      '<div class="ws-modal-meta"><span>Time: '+esc(ship.time_commitment||"Flexible")+'</span><span>Crew target: '+esc(ship.team_size_target||4)+'</span><span>Open roles: '+roleList.length+'</span><span>'+esc(ship.looking_for_crew===false?"Not recruiting":"Looking for crew")+'</span></div>'+
+      '<section class="ws-ship-overview"><h3>What this Ship is building</h3><p>'+esc(ship.description||ship.vision||"The Team Head will add more details soon.")+'</p>'+(ship.built_so_far?'<div class="ws-built-so-far"><b>Built so far</b><p>'+esc(ship.built_so_far)+'</p></div>':"")+'<h4>Roles this crew needs</h4><div class="ws-chip-row">'+roleList.map(r=>'<span class="ws-chip">'+esc(r)+'</span>').join("")+'</div><p class="ws-form-note">Team Head: '+esc(ownerName(ship.created_by))+'</p></section>'+
+      (own?'<div class="ws-inline-note">You lead this Ship. Update its direction, keep the journal current and assign work fairly.</div>':member?'<div class="ws-inline-note">You are part of this crew. Welcome aboard—your tasks and project updates are shared with the team.</div>':req?'<div class="ws-inline-note">Your request status: <b>'+esc(req.status)+'</b></div>':'<div class="ws-inline-note">Explore first, talk to the Team Head, then decide whether to send an interest request.</div>')+
       (!own&&!member&&!req?'<button class="ws-button ws-button-primary" data-ws-action="start-talk" data-id="'+esc(ship.id)+'">Talk to the Team Head</button>':"")+
-      (conv&&!own?'<div class="ws-chat-box"><h3>Your conversation with the Team Head</h3><div class="ws-modal-messages">'+(messages.map(m=>'<div class="ws-message '+(m.sender_id===state.uid?"mine":"")+'">'+esc(m.body)+'</div>').join("")||'<p class="ws-empty-inline">Start by asking about the project or the role.</p>')+'</div><form data-ws-form="modal-message"><textarea name="body" required maxlength="4000" placeholder="Write a thoughtful question…"></textarea><button class="ws-button ws-button-primary">Send message</button></form></div>':"")+
+      (own||member?teamMarkup:"")+
+      (own?editor:"")+
+      (member?board:"")+
+      (own||member?journalMarkup:"")+
+      (conv&&!own?conversation:"")+
       (conv&&!own&&!req&&messages.some(m=>m.sender_id===state.uid&&m.kind!=="system")?'<form class="ws-interest-form" data-ws-form="interest"><h3>Send an interest request</h3><label>Role<select name="role"><option value="">Flexible contributor</option>'+roleList.map(r=>'<option>'+esc(r)+'</option>').join("")+'</select></label><label>What could you contribute?<textarea name="contribution" maxlength="1500" required placeholder="Share what you could help with and what you would like to learn."></textarea></label><label>Availability<input name="availability" maxlength="80" value="'+esc(state.profile.availability||"")+'" placeholder="e.g. 3–7 hours a week"></label><button class="ws-button ws-button-primary">Send interest request ↗</button></form>':"")+
-      (member?'<div class="ws-task-panel"><h3>Crew workspace · Tasks</h3><p class="ws-form-note">Tasks are shared with the Ship crew. Use them to agree on clear next steps.</p><form data-ws-form="task"><input name="title" maxlength="160" required placeholder="Add a task or next step"><button class="ws-button ws-button-primary">Add task</button></form><div class="ws-task-list">'+(tasks.map(t=>'<label class="ws-task '+(t.status==="done"?"done":"")+'"><input type="checkbox" data-ws-task="'+esc(t.id)+'" '+(t.status==="done"?"checked":"")+'> <span>'+esc(t.title)+'</span><small>'+esc(t.status||"todo")+'</small></label>').join("")||'<p class="ws-empty-inline">No tasks yet. Add the first next step.</p>')+'</div></div>':"");
-    await openModal(markup);
+      (req&&!member?'<div class="ws-inline-note">Request status: <b>'+esc(req.status)+'</b></div>':"")+
+      '<div class="ws-ship-modal-footer"><button class="ws-button ws-button-soft" data-ws-action="close-modal">Close workspace</button>'+(own?'<button class="ws-button ws-button-danger" data-ws-action="archive-ship" data-id="'+esc(ship.id)+'">Archive Ship</button>':"")+'</div>'+
+      '</div>';
+    state.tasks=tasks;
     state.activeConversation=conv?conv.id:null;
-    state.messages=messages;state.tasks=tasks;
+    state.messages=messages;
+    await openModal(markup);
   }
   async function startTalk(shipId){
     const ship=state.ships.find(s=>s.id===shipId);
@@ -396,23 +500,78 @@
     }
     render();
   }
-  async function createTask(form){
+async function createTask(form){
     const fd=new FormData(form);const title=String(fd.get("title")||"").trim();
     if(!title||!state.activeShip)return;
-    const {error}=await db.from("ship_tasks").insert({ship_id:state.activeShip.id,title:title,created_by:state.uid,status:"todo"});
+    const assignee=String(fd.get("assignee_id")||"").trim();
+    if(assignee&&!state.activeCrew.some(m=>m.user_id===assignee)){toast("Choose someone from this Ship's active crew.");return;}
+    const {error}=await db.from("ship_tasks").insert({
+      ship_id:state.activeShip.id,title:title,created_by:state.uid,status:"todo",assignee_id:assignee||null
+    });
     if(error){toast("Could not add the task: "+error.message);return;}
-    await openShip(state.activeShip.id);
+    await refresh();await openShip(state.activeShip.id);
   }
-  async function toggleTask(id,done){
-    const task=state.tasks.find(t=>t.id===id);if(!task)return;
-    const {error}=await db.from("ship_tasks").update({status:done?"done":"todo"}).eq("id",id);
+  async function updateTask(id,patch){
+    if(!state.activeShip)return;
+    if(patch.assignee_id&&!state.activeCrew.some(m=>m.user_id===patch.assignee_id)){toast("Tasks can only be assigned to this Ship's active crew.");return;}
+    const {error}=await db.from("ship_tasks").update({...patch,updated_at:new Date().toISOString()}).eq("id",id);
     if(error){toast("Could not update this task: "+error.message);return;}
-    state.tasks=state.tasks.map(t=>t.id===id?{...t,status:done?"done":"todo"}:t);
-    await openShip(state.activeShip.id);
+    await refresh();await openShip(state.activeShip.id);
+  }
+  async function deleteTask(id){
+    if(!state.activeShip||!mine(state.activeShip)){toast("Only the Team Head can remove tasks.");return;}
+    if(!window.confirm("Remove this task from the Ship board?"))return;
+    const {error}=await db.from("ship_tasks").delete().eq("id",id);
+    if(error){toast("Could not delete this task: "+error.message);return;}
+    await refresh();await openShip(state.activeShip.id);
+  }
+  async function updateShip(form){
+    const ship=state.activeShip;if(!ship||!mine(ship))return;
+    const fd=new FormData(form);
+    const roles=String(fd.get("roles")||"").split(/\n|,/).map(x=>x.trim()).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
+    const progressValue=Math.max(0,Math.min(100,Number(fd.get("progress"))||0));
+    const teamTarget=Math.max(2,Math.min(20,Number(fd.get("team_size_target"))||4));
+    const payload={
+      title:String(fd.get("title")||"").trim(),
+      tagline:String(fd.get("tagline")||"").trim(),
+      description:String(fd.get("description")||"").trim(),
+      vision:String(fd.get("description")||"").trim(),
+      built_so_far:String(fd.get("built_so_far")||"").trim(),
+      stage:String(fd.get("stage")||"idea").trim(),
+      progress:progressValue,
+      time_commitment:String(fd.get("time_commitment")||"Flexible"),
+      team_size_target:teamTarget,
+      needed_roles:roles,
+      open_roles:roles.map(r=>({title:r,skills:[]})),
+      interests:String(fd.get("interests")||"").split(",").map(x=>x.trim()).filter(Boolean),
+      looking_for_crew:fd.get("looking_for_crew")==="on",
+      updated_at:new Date().toISOString()
+    };
+    if(payload.title.length<3||payload.description.length<20){toast("Add a clear Ship name and description before saving.");return;}
+    const {data,error}=await db.from("ships").update(payload).eq("id",ship.id).select("*").single();
+    if(error){toast("Could not save Ship changes: "+error.message);return;}
+    state.ships=state.ships.map(s=>s.id===data.id?data:s);
+    state.activeShip=data;
+    toast("Ship details updated across the shared workspace.");
+    await openShip(data.id);
+  }
+  async function postShipJournal(form){
+    const ship=state.activeShip;if(!ship||!mine(ship))return;
+    const fd=new FormData(form);const entry=String(fd.get("entry")||"").trim();
+    if(!entry)return;
+    const name=state.profile&&state.profile.display_name||"Team Head";
+    const stamp=new Date().toISOString();
+    const next=[stamp+" · "+name+" — "+entry,...(Array.isArray(ship.contributions)?ship.contributions:[])].slice(0,40);
+    const {data,error}=await db.from("ships").update({contributions:next,updated_at:stamp}).eq("id",ship.id).select("*").single();
+    if(error){toast("Could not publish the Ship update: "+error.message);return;}
+    state.ships=state.ships.map(s=>s.id===data.id?data:s);
+    state.activeShip=data;
+    toast("Team update posted to the shared Ship journal.");
+    await openShip(data.id);
   }
   async function saveProfile(form){
     const fd=new FormData(form);
-    const patch={display_name:String(fd.get("display_name")||"").trim(),headline:String(fd.get("headline")||"").trim(),updated_at:new Date().toISOString()};
+    const patch={display_name:String(fd.get("display_name")||"").trim(),headline:String(fd.get("headline")||"").trim(),is_public:fd.get("is_public")==="on",updated_at:new Date().toISOString()};
     const {error}=await db.from("profiles").update(patch).eq("id",state.uid);
     if(error){toast("Could not update profile: "+error.message);return;}
     state.profile={...state.profile,...patch};toast("Profile saved.");render();
@@ -437,8 +596,16 @@
       case "start-talk":await startTalk(id);break;
       case "respond":await respond(id,action.dataset.status);break;
       case "edit-onboarding":closeModal();if(window.startEditProfile)window.startEditProfile();else toast("Use Edit Profile from your onboarding menu.");break;
-      case "refresh-messages":if(state.activeConversation)await loadMessages(state.activeConversation);break;
+      case "refresh-messages":if(state.activeShip)await openShip(state.activeShip.id);else if(state.activeConversation)await loadMessages(state.activeConversation);break;
       case "signout":await db.auth.signOut();closeModal();window.location.reload();break;
+      case "archive-ship":
+        if(state.activeShip&&mine(state.activeShip)&&window.confirm("Archive this Ship? It will stop appearing in open Opportunities.")){
+          const {error}=await db.from("ships").update({looking_for_crew:false,visibility:"private",updated_at:new Date().toISOString()}).eq("id",state.activeShip.id);
+          if(error){toast("Could not archive this Ship: "+error.message);break;}
+          closeModal();toast("Ship archived. You can still access it from My Ships.");await refresh();setPage("my-ships");
+        }
+        break;
+      case "delete-task":await deleteTask(id);break;
       case "mark-notifications":
         await db.from("notifications").update({read:true}).eq("user_id",state.uid).eq("read",false);
         state.notifications=state.notifications.map(n=>({...n,read:true}));render();break;
@@ -449,7 +616,9 @@
   });
   document.addEventListener("change",async function(event){
     if(event.target.matches("[data-ws-category]")){state.category=event.target.value;render();}
-    if(event.target.matches("[data-ws-task]"))await toggleTask(event.target.dataset.wsTask,event.target.checked);
+    if(event.target.matches("[data-ws-stage]")){state.stageFilter=event.target.value;render();}
+    if(event.target.matches("[data-ws-task-status]"))await updateTask(event.target.dataset.wsTaskStatus,{status:event.target.value});
+    if(event.target.matches("[data-ws-task-assignee]"))await updateTask(event.target.dataset.wsTaskAssignee,{assignee_id:event.target.value||null});
   });
   document.addEventListener("submit",async function(event){
     const form=event.target.closest("[data-ws-form]");
@@ -461,6 +630,8 @@
       case "modal-message":if(state.activeConversation)await sendMessage(form,state.activeConversation);break;
       case "interest":await sendInterest(form);break;
       case "task":await createTask(form);break;
+      case "ship-update":await updateShip(form);break;
+      case "ship-journal":await postShipJournal(form);break;
       case "profile":await saveProfile(form);break;
     }
   });
