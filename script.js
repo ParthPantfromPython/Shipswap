@@ -1,161 +1,318 @@
-const modalBackdrop = document.getElementById('modalBackdrop');
-const modalContent = document.getElementById('modalContent');
-const modalClose = document.getElementById('modalClose');
-const menuToggle = document.getElementById('menuToggle');
-const mainNav = document.getElementById('mainNav');
-const searchInput = document.getElementById('swapSearch');
-const emptyState = document.getElementById('emptyState');
+/* Ship Swap — local-first product prototype */
+const STORAGE_KEY = "shipswap-profile-v2";
+const REQUESTS_KEY = "shipswap-interest-requests-v1";
+const $ = (selector, root=document) => root.querySelector(selector);
+const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
 
-document.getElementById('year').textContent = new Date().getFullYear();
+const identityOptions = [
+  ["Idea Person","✳","You see possibilities and turn them into directions."],
+  ["Builder","⌘","You like making the thing work."],
+  ["Designer","✎","You make ideas clearer, easier, and more human."],
+  ["Creator","◈","You make things people want to see and experience."],
+  ["Writer","Aa","You give ideas a voice and a story."],
+  ["Marketer","↗","You help good work find its audience."],
+  ["Problem Solver","◎","You enjoy untangling hard questions."],
+  ["Entrepreneur","△","You turn opportunities into experiments."],
+  ["A bit of everything","✦","You are curious, adaptable, and hard to box in."]
+];
+const skillGroups = [
+  {name:"Visual Arts",icon:"◫",skills:["Graphic Design","Digital Painting","Photography","3D Modeling","Illustration","Branding","UI Design"]},
+  {name:"Audio & Motion",icon:"♫",skills:["Video Editing","Audio Mixing","Motion Graphics","Voice Acting","Animation","Sound Design"]},
+  {name:"Writing & Design",icon:"Aa",skills:["Copywriting","Creative Writing","UX Design","Fashion Design","UI/UX","Storytelling"]},
+  {name:"Technology",icon:"⌘",skills:["Web Development","App Development","AI/ML","Backend Development","Frontend Development","Game Development","Automation","No-Code","Data Science"]},
+  {name:"Growth & Business",icon:"↗",skills:["Marketing","Social Media","Sales","Community Building","SEO","Business Strategy","Research","Fundraising"]},
+  {name:"Other",icon:"✳",skills:["Product Management","Public Speaking","Project Management","Research","Teaching","Leadership"]}
+];
+const goalOptions = [
+  ["I have an idea and need people","Bring my idea to life."],
+  ["I want to help someone build","Contribute to a project I believe in."],
+  ["I want to find a co-founder","Find a long-term building partner."],
+  ["I want to exchange skills","Give help and get help in return."],
+  ["I want to join projects","Find a crew and a clear role."],
+  ["I want to experiment and learn","Try new things with other builders."]
+];
+const interestOptions = ["AI","Games","Apps","Websites","Media","Design","Education","Environment","FinTech","Health","Music","Lifestyle","E-commerce","Startups","Science","Social Impact","Other"];
+const availabilityOptions = [
+  ["1–3 hrs/week","A little time, consistently."],
+  ["3–7 hrs/week","A few focused sessions."],
+  ["7–15 hrs/week","Ready to make steady progress."],
+  ["15+ hrs/week","A major part of my week."]
+];
+const preferredTimes = ["Weekdays","Weekends","Evenings","Flexible"];
+const styleOptions = [
+  ["Solo contributor","✍","I like owning a clear piece of work and delivering it."],
+  ["Team player","◉","I enjoy sharing ideas, feedback, and momentum."],
+  ["Leader","⚑","I like setting direction and helping a crew move forward."],
+  ["Explorer","⌕","I enjoy trying things, learning, and finding new paths."],
+  ["Finisher","✓","I am happiest turning loose ends into a shipped result."]
+];
 
-const examples = {
-  brand: {
-    eyebrow: 'EXAMPLE SWAP / 01',
-    title: 'A launch page with a point of view.',
-    intro: 'A founder is shaping an early-stage SaaS product and wants a clear, memorable first impression. A brand designer wants to collaborate on a real product launch.',
-    need: 'Brand identity + visual direction',
-    offer: 'Responsive landing page build',
-    format: 'A two-person collaboration · Scope and timeline agreed together',
-    outcome: 'A cohesive launch page, a useful case study for both people, and a product that is ready to meet its first users.'
-  },
-  launch: {
-    eyebrow: 'EXAMPLE SWAP / 02',
-    title: 'Tell the product story in motion.',
-    intro: 'A mobile-app builder needs a concise launch film. A motion creator wants a product story that can become a strong portfolio piece.',
-    need: 'Motion design + short-form video',
-    offer: 'Product access + UX research',
-    format: 'A creative partnership · Deliverables and feedback rounds agreed together',
-    outcome: 'A polished launch asset and product insights that both collaborators can use.'
-  },
-  podcast: {
-    eyebrow: 'EXAMPLE SWAP / 03',
-    title: 'Build a home for a growing show.',
-    intro: 'A podcaster wants an organised episode archive and a better listener experience. A developer wants to build for a real audience.',
-    need: 'Website + episode archive',
-    offer: 'Podcast editing + show notes',
-    format: 'A practical exchange · Milestones and ownership agreed together',
-    outcome: 'A useful creator website, better-distributed episodes, and a finished project for both portfolios.'
-  }
-};
+const mockShips = [
+  {id:"studysidekick",name:"StudySidekick",category:"PRODUCT / TECHNOLOGY",interests:["Education","AI","Apps"],skills:["Frontend Development","UI Design","AI/ML","Product Management"],roles:["Frontend developer","UI designer","AI / ML"],stage:"Concept",progress:25,crew:"2 / 5",time:"3–7 hrs / week",description:"A calmer study companion that helps learners make a plan, stay focused, and learn with less friction.",lead:"Maya",why:"Your interest in learning products and your skills could help shape the first useful version."},
+  {id:"smallframe",name:"SmallFrame Studio",category:"CREATIVE / MEDIA",interests:["Media","Design","Music"],skills:["Video Editing","Motion Graphics","Storytelling","Branding","Marketing"],roles:["Video editor","Motion designer"],stage:"Building",progress:48,crew:"3 / 4",time:"7–15 hrs / week",description:"A small creative crew making short films and motion-led stories for ideas worth sharing.",lead:"Arjun",why:"Your creative interests and storytelling skills fit the team's next production milestone."},
+  {id:"neighbournet",name:"NeighbourNet",category:"COMMUNITY / IMPACT",interests:["Social Impact","Apps","Websites","Environment"],skills:["Web Development","Research","UI/UX","Community Building"],roles:["Web developer","Researcher","Community builder"],stage:"Concept",progress:12,crew:"1 / 6",time:"Flexible",description:"A local-first platform connecting people who can help with neighbours who need a hand.",lead:"Isha",why:"Your people-first interests pair well with the project's research and community needs."},
+  {id:"orbitquest",name:"Orbit Quest",category:"GAMES / TECHNOLOGY",interests:["Games","Apps","Music","Design"],skills:["App Development","Game Development","Illustration","Sound Design","Product Management"],roles:["Sound designer","Illustrator"],stage:"Building",progress:63,crew:"4 / 5",time:"3–7 hrs / week",description:"A playful exploration game with a strange little universe, hand-built worlds, and original sound.",lead:"Dev",why:"Your game and design interests match the team's remaining creative roles."}
+];
+const mockPeople = [
+  {name:"Maya R.",initials:"MR",role:"Product thinker · AI curious",skills:["Product Management","Research","AI/ML"],interests:["Education","AI","Apps"],reason:"Strong at shaping an idea into a clear first milestone."},
+  {name:"Arjun K.",initials:"AK",role:"Frontend builder · Design-minded",skills:["Frontend Development","Web Development","UI Design"],interests:["Apps","Websites","Design"],reason:"Pairs practical development with an eye for clean user experiences."},
+  {name:"Isha S.",initials:"IS",role:"Community builder · Researcher",skills:["Community Building","Research","Storytelling"],interests:["Social Impact","Education","Environment"],reason:"Great at understanding people and turning feedback into direction."},
+  {name:"Dev P.",initials:"DP",role:"Game maker · Sound designer",skills:["Game Development","Sound Design","Animation"],interests:["Games","Music","Media"],reason:"Brings the creative and technical pieces of playful products together."}
+];
 
-function openModal(content) {
-  modalContent.innerHTML = content;
-  modalBackdrop.hidden = false;
-  document.body.classList.add('modal-open');
-  modalClose.focus();
-}
-function closeModal() {
-  modalBackdrop.hidden = true;
-  document.body.classList.remove('modal-open');
-}
-function openProfile() {
-  openModal(
-    '<div class="eyebrow"><span class="eyebrow-line"></span> YOUR FIRST MOVE</div>' +
-    '<h2 id="modalTitle">Make your skills<br>go further.</h2>' +
-    '<p class="modal-intro">Create a simple swap card. Tell the community what you can offer and what would help you ship your next idea.</p>' +
-    '<form id="swapProfileForm">' +
-      '<div class="form-grid">' +
-        '<div class="form-field"><label for="profileName">YOUR NAME</label><input id="profileName" name="name" placeholder="e.g. Alex Morgan" required maxlength="60"></div>' +
-        '<div class="form-field"><label for="profileHandle">EMAIL OR SOCIAL HANDLE</label><input id="profileHandle" name="handle" placeholder="How can people reach you?" required maxlength="100"></div>' +
-        '<div class="form-field full"><label for="profileOffer">I CAN OFFER</label><input id="profileOffer" name="offer" placeholder="e.g. UI design, video editing, copywriting" required maxlength="120"></div>' +
-        '<div class="form-field full"><label for="profileNeed">I AM LOOKING FOR</label><input id="profileNeed" name="need" placeholder="e.g. frontend development, brand strategy" required maxlength="120"></div>' +
-        '<div class="form-field full"><label for="profileProject">WHAT WOULD YOU LOVE TO SHIP?</label><textarea id="profileProject" name="project" placeholder="A sentence about the idea or project you want to build..." maxlength="400"></textarea></div>' +
-      '</div>' +
-      '<button class="button button-lime form-submit" type="submit">Create my swap card <span>↗</span></button>' +
-      '<p class="form-disclaimer">Prototype note: this demo saves your card only in this browser. It does not publish your details or send them to a server.</p>' +
-    '</form>'
-  );
-  const form = document.getElementById('swapProfileForm');
-  form.addEventListener('submit', saveProfile);
-}
-function saveProfile(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const data = Object.fromEntries(new FormData(form).entries());
+let profile = loadProfile();
+let currentStep = 0;
+let activeShipFilter = "all";
+let toastTimer = null;
+let currentDetailShip = null;
+let detailPhase = "discover";
+
+function emptyProfile(){return {identity:[],skills:{},goals:[],interests:[],availability:"",times:[],style:"",completed:false};}
+function loadProfile(){
   try {
-    localStorage.setItem('shipswap-demo-profile', JSON.stringify(data));
-  } catch (error) {
-    // The success state still works if browser storage is unavailable.
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    return saved && typeof saved === "object" ? {...emptyProfile(),...saved,skills:saved.skills||{}} : emptyProfile();
+  } catch(error){return emptyProfile();}
+}
+function saveProfile(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(profile));}catch(error){}}
+function escapeHtml(value){return String(value == null ? "" : value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showToast(message){
+  const toast=$("#toast");toast.textContent=message;toast.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2600);
+}
+function showView(view){
+  $("#landingView").hidden=view!=="landing";
+  $("#siteFooter").hidden=view!=="landing";
+  $("#onboardingView").hidden=view!=="onboarding";
+  $("#discoveryView").hidden=view!=="discovery";
+  $("#siteHeader").hidden=view!=="landing";
+  window.scrollTo({top:0,behavior:"instant"});
+}
+function startOnboarding(){
+  currentStep=0;renderStep();$("#stepContinue").hidden=false;showView("onboarding");
+}
+function goHome(){
+  showView("landing");$("#mainNav").classList.remove("open");$("#navToggle").setAttribute("aria-expanded","false");
+}
+function toggleArray(key,value){
+  profile[key]=profile[key].includes(value)?profile[key].filter(x=>x!==value):profile[key].concat(value);
+  saveProfile();
+}
+function selectedCard(title,icon,description,selected,attrs){
+  return '<button type="button" class="choice-card '+(selected?"selected":"")+'" aria-pressed="'+selected+'" '+attrs+'><span class="choice-icon" aria-hidden="true">'+icon+'</span><span class="choice-copy"><strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(description)+'</small></span><span class="choice-check" aria-hidden="true">'+(selected?"✓":"")+'</span></button>';
+}
+function renderStep(){
+  const root=$("#onboardingContent");
+  const count=currentStep+1;
+  $("#stepCounter").textContent=String(count).padStart(2,"0")+" / 06";
+  $("#progressSteps").innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i<currentStep?"done":i===currentStep?"current":"")+'"></i>').join("");
+  $("#stepBack").disabled=currentStep===0;
+  $("#stepContinue").innerHTML=currentStep===5?'Create my profile <span>→</span>':'Continue <span>→</span>';
+  $("#stepHelper").textContent=["Pick the parts of you that feel right.","Choose every skill you can bring. Add confidence when useful.","There is no wrong way to get involved.","Follow the problems and possibilities that interest you.","Be honest about the time you can give.","Choose the style that feels most like you."][currentStep];
+  let markup="";
+  if(currentStep===0){
+    markup='<div class="eyebrow"><span class="eyebrow-mark"></span> STEP 01 · YOUR STARTING POINT</div><h1>Who are <em>you?</em></h1><p class="step-description">People are more than one thing. Pick as many as feel like you — this helps us understand the kind of builder you are.</p><div class="choice-grid identity-grid">'+identityOptions.map(([name,icon,desc])=>selectedCard(name,icon,desc,profile.identity.includes(name),'data-choice="identity" data-value="'+escapeHtml(name)+'"')).join("")+'</div>';
+  }else if(currentStep===1){
+    const selected=Object.keys(profile.skills);
+    markup='<div class="eyebrow"><span class="eyebrow-mark"></span> STEP 02 · YOUR CONTRIBUTION</div><h1>What can you bring<br>to a <em>Ship?</em></h1><p class="step-description">Pick all the skills you can contribute. You can add a confidence level to each one — learning counts, too.</p><div class="skill-groups">'+skillGroups.map(group=>'<section class="skill-group"><div class="skill-group-head"><strong>'+group.icon+' &nbsp; '+group.name.toUpperCase()+'</strong><span>'+group.skills.filter(s=>profile.skills[s]).length+' selected</span></div><div class="skill-chips">'+group.skills.map(skill=>'<button type="button" class="skill-chip '+(profile.skills[skill]?"selected":"")+'" data-skill="'+escapeHtml(skill)+'" aria-pressed="'+!!profile.skills[skill]+'">'+escapeHtml(skill)+'</button>').join("")+'</div></section>').join("")+'</div>';
+    if(selected.length){
+      markup+='<div class="confidence-panel"><div class="confidence-title">YOUR SKILL CONFIDENCE · OPTIONAL</div><div class="confidence-list">'+selected.sort().map(skill=>'<label class="confidence-row"><span>'+escapeHtml(skill)+'</span><select data-confidence="'+escapeHtml(skill)+'" aria-label="Confidence in '+escapeHtml(skill)+'">'+["Learning","Comfortable","Advanced"].map(v=>'<option '+(profile.skills[skill]===v?"selected":"")+'>'+v+'</option>').join("")+'</select></label>').join("")+'</div></div>';
+    }
+  }else if(currentStep===2){
+    markup='<div class="eyebrow"><span class="eyebrow-mark"></span> STEP 03 · YOUR DIRECTION</div><h1>What are you looking for<br>on <em>Ship Swap?</em></h1><p class="step-description">What would make this a valuable place for you right now? Choose as many as apply.</p><div class="choice-grid goal-grid">'+goalOptions.map(([name,desc],i)=>selectedCard(name,["✳","↗","◎","⇄","⚑","⌕"][i],desc,profile.goals.includes(name),'data-choice="goals" data-value="'+escapeHtml(name)+'"')).join("")+'</div>';
+  }else if(currentStep===3){
+    const icons=["✳","◈","⌘","↗","▶","✎","◇","♧","↗","◎","♫","☼","▦","△","⚗","✦","＋"];
+    markup='<div class="eyebrow"><span class="eyebrow-mark"></span> STEP 04 · YOUR CURIOSITY</div><h1>What would you love<br>to <em>build?</em></h1><p class="step-description">Choose the worlds, problems, and ideas you want to explore. These help us find Ships you might care about.</p><div class="interest-grid">'+interestOptions.map((name,i)=>'<button type="button" class="interest-chip '+(profile.interests.includes(name)?"selected":"")+'" data-choice="interests" data-value="'+escapeHtml(name)+'" aria-pressed="'+profile.interests.includes(name)+'"><span>'+icons[i]+'</span>'+escapeHtml(name)+(profile.interests.includes(name)?"<b>✓</b>":"")+'</button>').join("")+'</div>';
+  }else if(currentStep===4){
+    markup='<div class="eyebrow"><span class="eyebrow-mark"></span> STEP 05 · YOUR RHYTHM</div><h1>When can you make<br>time to <em>build?</em></h1><p class="step-description">Good collaborations respect real life. Give us a rough idea of your weekly capacity and when you tend to be around.</p><div class="availability-layout"><div><div class="sub-label">TIME I CAN GIVE EACH WEEK</div><div class="time-options">'+availabilityOptions.map(([name,desc])=>'<button type="button" class="time-option '+(profile.availability===name?"selected":"")+'" data-availability="'+escapeHtml(name)+'" aria-pressed="'+(profile.availability===name)+'">'+escapeHtml(name)+'<small>'+escapeHtml(desc)+'</small></button>').join("")+'</div></div><div><div class="sub-label">WHEN I PREFER TO COLLABORATE</div><div class="time-options single">'+preferredTimes.map(name=>'<button type="button" class="time-option '+(profile.times.includes(name)?"selected":"")+'" data-time="'+name+'" aria-pressed="'+profile.times.includes(name)+'">'+name+'</button>').join("")+'</div></div></div>';
+  }else if(currentStep===5){
+    markup='<div class="eyebrow"><span class="eyebrow-mark"></span> STEP 06 · YOUR WORKING STYLE</div><h1>How do you like<br>to <em>collaborate?</em></h1><p class="step-description">There is no best style. Choose the one that sounds most like how you enjoy contributing to a crew.</p><div class="style-grid">'+styleOptions.map(([name,icon,desc])=>'<button type="button" class="style-card '+(profile.style===name?"selected":"")+'" data-style="'+escapeHtml(name)+'" aria-pressed="'+(profile.style===name)+'"><span class="style-emoji">'+icon+'</span><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(desc)+'</small></button>').join("")+'</div>';
   }
-  const safeName = escapeHtml(data.name || 'maker');
-  modalContent.innerHTML =
-    '<div class="success-mark">✓</div>' +
-    '<div class="eyebrow"><span class="eyebrow-line"></span> SWAP CARD CREATED</div>' +
-    '<h2 id="modalTitle">Nice one, ' + safeName + '.</h2>' +
-    '<p class="modal-intro">Your demo swap card is ready on this device. The next step for the full ShipSwap product is connecting real accounts and a shared swap board.</p>' +
-    '<div class="success-note"><strong>You offer:</strong> ' + escapeHtml(data.offer) + '<br><strong>You need:</strong> ' + escapeHtml(data.need) + '</div>' +
-    '<button class="button button-dark form-submit" id="modalDone" type="button" style="margin-top:20px">Back to ShipSwap <span>↗</span></button>';
-  document.getElementById('modalDone').addEventListener('click', closeModal);
+  root.innerHTML=markup;
+  root.scrollIntoView({block:"start",behavior:"smooth"});
 }
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, function (char) {
-    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char];
-  });
+function validateStep(){
+  const errors=[
+    "Choose at least one identity card to continue.",
+    "Choose at least one skill to continue.",
+    "Choose at least one way you want to use Ship Swap.",
+    "Choose at least one interest to continue.",
+    "Choose your weekly time and at least one preferred time.",
+    "Choose the collaboration style that fits you best."
+  ];
+  const valid=[
+    profile.identity.length>0,Object.keys(profile.skills).length>0,profile.goals.length>0,
+    profile.interests.length>0,!!profile.availability&&profile.times.length>0,!!profile.style
+  ];
+  if(!valid[currentStep]){showToast(errors[currentStep]);return false;}
+  return true;
 }
-function openProject(key) {
-  const item = examples[key];
-  if (!item) return;
-  openModal(
-    '<div class="eyebrow"><span class="eyebrow-line"></span> ' + item.eyebrow + '</div>' +
-    '<h2 id="modalTitle">' + item.title + '</h2>' +
-    '<p class="modal-intro">' + item.intro + '</p>' +
-    '<div class="detail-swap"><div><span>WHAT IS NEEDED</span><strong>' + item.need + '</strong></div><div><span>WHAT IS OFFERED</span><strong>' + item.offer + '</strong></div></div>' +
-    '<div class="detail-meta"><strong>How it could work</strong><br>' + item.format + '<br><br><strong>Shared outcome</strong><br>' + item.outcome + '</div>' +
-    '<button class="button button-lime form-submit" id="detailCreate">Build a swap like this <span>↗</span></button>' +
-    '<p class="form-disclaimer">This is an illustrative example, not an active member request.</p>'
-  );
-  document.getElementById('detailCreate').addEventListener('click', openProfile);
+function nextStep(){
+  if(!validateStep())return;
+  saveProfile();
+  if(currentStep<5){currentStep++;renderStep();return;}
+  profile.completed=true;saveProfile();renderCompletion();showView("onboarding");
 }
-
-document.querySelectorAll('[data-open-profile]').forEach(function (button) {
-  button.addEventListener('click', openProfile);
-});
-document.querySelectorAll('[data-project]').forEach(function (button) {
-  button.addEventListener('click', function () { openProject(button.dataset.project); });
-});
-modalClose.addEventListener('click', closeModal);
-modalBackdrop.addEventListener('click', function (event) {
-  if (event.target === modalBackdrop) closeModal();
-});
-document.addEventListener('keydown', function (event) {
-  if (event.key === 'Escape' && !modalBackdrop.hidden) closeModal();
-});
-
-menuToggle.addEventListener('click', function () {
-  const isOpen = mainNav.classList.toggle('is-open');
-  menuToggle.setAttribute('aria-expanded', String(isOpen));
-  menuToggle.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
-});
-mainNav.querySelectorAll('a').forEach(function (link) {
-  link.addEventListener('click', function () {
-    mainNav.classList.remove('is-open');
-    menuToggle.setAttribute('aria-expanded', 'false');
-    menuToggle.setAttribute('aria-label', 'Open navigation');
-  });
-});
-
-let activeFilter = 'all';
-function filterCards() {
-  const query = (searchInput.value || '').trim().toLowerCase();
-  let visible = 0;
-  document.querySelectorAll('.swap-card').forEach(function (card) {
-    const categoryMatch = activeFilter === 'all' || card.dataset.category === activeFilter;
-    const searchMatch = !query || (card.dataset.search + ' ' + card.textContent).toLowerCase().includes(query);
-    const show = categoryMatch && searchMatch;
-    card.hidden = !show;
-    if (show) visible++;
-  });
-  emptyState.hidden = visible !== 0;
+function renderCompletion(){
+  $("#stepCounter").textContent="READY / 06";
+  $("#progressSteps").innerHTML=Array.from({length:6},()=>'<i class="done"></i>').join("");
+  $("#stepBack").disabled=true;
+  $("#stepHelper").textContent="Your profile can be edited any time.";
+  $("#stepContinue").hidden=true;
+  const skills=Object.entries(profile.skills).map(([name,level])=>name+" · "+level);
+  let markup='<div class="completion-card"><div class="completion-ship">⚑</div><div class="eyebrow"><span class="eyebrow-mark"></span> READY TO FIND YOUR CREW</div><h1>Your Ship Profile<br>is <em>ready. 🚢</em></h1><p>A starting point built around what you bring, what you care about, and how you like to work.</p><div class="profile-summary-card"><div class="summary-heading"><strong>Your Ship Profile</strong><span>LOCAL PREVIEW</span></div>';
+  markup+='<div class="summary-block"><span>WHO YOU ARE</span><div class="summary-tags">'+profile.identity.map(x=>'<i class="summary-tag">'+escapeHtml(x)+'</i>').join("")+'</div></div>';
+  markup+='<div class="summary-block"><span>SKILLS YOU BRING</span><div class="summary-tags">'+skills.slice(0,12).map(x=>'<i class="summary-tag">'+escapeHtml(x)+'</i>').join("")+(skills.length>12?'<i class="summary-tag">+'+(skills.length-12)+' more</i>':"")+'</div></div>';
+  markup+='<div class="summary-block"><span>WHAT YOU ARE LOOKING FOR</span><div class="summary-line">'+escapeHtml(profile.goals.join(" · "))+'</div></div>';
+  markup+='<div class="summary-block"><span>INTERESTS</span><div class="summary-tags">'+profile.interests.map(x=>'<i class="summary-tag">'+escapeHtml(x)+'</i>').join("")+'</div></div>';
+  markup+='<div class="summary-block"><span>YOUR BUILDING RHYTHM</span><div class="summary-line">'+escapeHtml(profile.availability)+" · "+escapeHtml(profile.times.join(", "))+" · "+escapeHtml(profile.style)+'</div></div></div><button class="button button-coral" id="findShipsButton">Find my Ships <span>↗</span></button><p class="form-footnote">This is a local profile preview. Your answers stay in this browser.</p></div>';
+  $("#onboardingContent").innerHTML=markup;
+  $("#findShipsButton").addEventListener("click",showDiscovery);
 }
-document.querySelectorAll('[data-filter]').forEach(function (button) {
-  button.addEventListener('click', function () {
-    activeFilter = button.dataset.filter;
-    document.querySelectorAll('[data-filter]').forEach(function (tab) {
-      const selected = tab === button;
-      tab.classList.toggle('is-active', selected);
-      tab.setAttribute('aria-pressed', String(selected));
+function roleSkillMatch(skill,role){
+  const s=skill.toLowerCase(),r=role.toLowerCase();
+  return r.split(/[ /-]+/).some(word=>word.length>3&&s.includes(word))||s.split(/[ /-]+/).some(word=>word.length>3&&r.includes(word));
+}
+function matchingScore(ship){
+  const interestHits=ship.interests.filter(x=>profile.interests.includes(x)).length;
+  const skillHits=ship.skills.filter(x=>Object.keys(profile.skills).includes(x)).length;
+  const roleHits=ship.roles.filter(role=>Object.keys(profile.skills).some(skill=>roleSkillMatch(skill,role))).length;
+  const goalBoost=profile.goals.some(x=>x.indexOf("idea")>=0||x.indexOf("join projects")>=0)?4:0;
+  let score=38+interestHits*10+skillHits*9+roleHits*5+goalBoost;
+  if(ship.time==="Flexible"&&profile.times.includes("Flexible"))score+=4;
+  return Math.min(97,Math.max(54,score));
+}
+function shipExplanation(ship){
+  const shared=ship.interests.filter(x=>profile.interests.includes(x));
+  const matchingSkills=ship.skills.filter(x=>Object.keys(profile.skills).includes(x));
+  if(matchingSkills.length)return "Your "+matchingSkills.slice(0,2).join(" and ")+" skills could contribute directly.";
+  if(shared.length)return "You both point toward "+shared.slice(0,2).join(" and ")+" — a good reason to learn more.";
+  return ship.why;
+}
+function showDiscovery(){
+  profile.completed=true;saveProfile();
+  $("#welcomeName").textContent=(profile.identity[0]||"Builder")+".";
+  const pills=profile.identity.slice(0,2).concat(Object.keys(profile.skills).slice(0,3),profile.interests.slice(0,2),[profile.availability,profile.style]).filter(Boolean);
+  $("#discoveryProfileStrip").innerHTML=pills.map(x=>'<span class="profile-pill">'+escapeHtml(x)+'</span>').join("");
+  const ranked=mockShips.map(ship=>({...ship,score:matchingScore(ship)})).sort((a,b)=>b.score-a.score);
+  $("#recommendedShips").innerHTML=ranked.slice(0,3).map(ship=>'<article class="recommend-card"><div class="recommend-top"><span class="recommend-category">'+escapeHtml(ship.category)+'</span><span class="match-score">'+ship.score+'% MATCH</span></div><h3>'+escapeHtml(ship.name)+'</h3><p>'+escapeHtml(ship.description)+'</p><div class="recommend-roles">'+ship.roles.slice(0,3).map(r=>'<span>'+escapeHtml(r)+'</span>').join("")+'</div><div class="match-explain">'+escapeHtml(shipExplanation(ship))+'</div><button class="recommend-action" data-open-ship="'+ship.id+'">Explore this Ship ↗</button></article>').join("");
+  const rankedPeople=mockPeople.map(person=>{
+    const overlaps=person.interests.filter(x=>profile.interests.includes(x)).length;
+    const related=person.skills.filter(x=>Object.keys(profile.skills).some(my=>roleSkillMatch(my,x))).length;
+    const score=Math.min(96,Math.max(57,55+overlaps*9+related*6));
+    const reasons=[];
+    if(overlaps)reasons.push("Shared interest in "+person.interests.filter(x=>profile.interests.includes(x)).slice(0,2).join(" and "));
+    if(related)reasons.push("Complementary skills for a balanced crew");
+    if(!reasons.length)reasons.push("A different perspective for your next collaboration");
+    return {...person,score,matchReason:reasons.join(" · ")};
+  }).sort((a,b)=>b.score-a.score).slice(0,3);
+  $("#recommendedPeople").innerHTML=rankedPeople.map(person=>'<article class="person-card"><div class="person-photo">'+escapeHtml(person.initials)+'</div><div class="person-info"><strong>'+escapeHtml(person.name)+'</strong><small>'+escapeHtml(person.role)+'</small></div><span class="person-match">'+person.score+'%</span><div class="person-reason">'+escapeHtml(person.matchReason)+'. '+escapeHtml(person.reason)+'</div></article>').join("");
+  $("#stepContinue").hidden=false;
+  showView("discovery");
+}
+function startEditProfile(){
+  profile.completed=false;saveProfile();currentStep=0;renderStep();$("#stepContinue").hidden=false;showView("onboarding");
+}
+function getRequests(){try{return JSON.parse(localStorage.getItem(REQUESTS_KEY)||"{}")}catch(error){return {};}}
+function saveRequest(shipId,data){
+  const requests=getRequests();requests[shipId]=data;
+  try{localStorage.setItem(REQUESTS_KEY,JSON.stringify(requests))}catch(error){}
+}
+function openShipDetail(shipId){
+  const ship=mockShips.find(x=>x.id===shipId);if(!ship)return;
+  currentDetailShip=ship;detailPhase="discover";renderShipDetail();
+  $("#detailLayer").hidden=false;document.body.style.overflow="hidden";
+}
+function closeShipDetail(){
+  $("#detailLayer").hidden=true;document.body.style.overflow="";currentDetailShip=null;
+}
+function renderShipDetail(){
+  const ship=currentDetailShip;if(!ship)return;
+  const request=getRequests()[ship.id];
+  const phases=["Discover","Understand role","Talk to team","Interest request","Accepted","Crew workspace"];
+  const phaseIndex=request?3:detailPhase==="talk"?2:1;
+  let markup='<div class="eyebrow"><span class="eyebrow-mark"></span> '+escapeHtml(ship.category)+' · SAMPLE SHIP</div><h2 id="detailTitle">'+escapeHtml(ship.name)+'</h2><p>'+escapeHtml(ship.description)+'</p><div class="detail-progress"><div><span>SHIP PROGRESS</span><strong>'+ship.progress+'%</strong></div><div class="progress-track"><i style="width:'+ship.progress+'%"></i></div></div><div class="detail-subhead">THE CREW & THE RHYTHM</div><div class="detail-role-list"><div class="detail-role"><strong>Current crew</strong><span>'+escapeHtml(ship.crew)+' members</span></div><div class="detail-role"><strong>Weekly commitment</strong><span>'+escapeHtml(ship.time)+'</span></div><div class="detail-role"><strong>Team Head</strong><span>'+escapeHtml(ship.lead)+' · demo profile</span></div><div class="detail-role"><strong>Stage</strong><span>'+escapeHtml(ship.stage)+'</span></div></div><div class="detail-subhead">ROLES THIS SHIP NEEDS</div><div class="detail-role-list">'+ship.roles.map(role=>'<div class="detail-role"><strong>'+escapeHtml(role)+'</strong><span>'+(Object.keys(profile.skills).some(skill=>roleSkillMatch(skill,role))?"Your skills may fit":"Open role")+'</span></div>').join("")+'</div><div class="detail-subhead">THE COLLABORATION PATH</div><div class="detail-process">'+phases.map((phase,i)=>'<span style="'+(i<phaseIndex?"background:#d6e6d9;color:#466a55":i===phaseIndex?"background:#f3d3c0;color:#8d5e48":"")+'">'+(i+1)+'. '+escapeHtml(phase)+'</span>').join("")+'</div>';
+  if(request){
+    markup+='<div class="interest-status"><strong>Interest request saved in this demo.</strong><br>Your request is stored locally as a preview. A real Team Head cannot receive or accept it until messaging and accounts are connected. The Crew Workspace remains locked.</div>';
+  }else if(detailPhase==="talk"){
+    markup+='<div class="interest-form"><label for="teamQuestion">TALK TO THE TEAM HEAD · QUESTION DRAFT</label><textarea id="teamQuestion" placeholder="What would you like to understand about the Ship, role, or team?"></textarea><p class="form-footnote">This demo keeps the question on this device. It is not sent to '+escapeHtml(ship.lead)+'.</p><button class="button button-dark" id="saveQuestion">Save question draft <span>↗</span></button><div id="questionSaved"></div><button class="button button-coral" id="continueInterest" style="width:100%;margin-top:10px">Preview interest request <span>→</span></button></div>';
+  }else{
+    markup+='<div class="interest-status"><strong>Talk first. Then opt in.</strong><br>Explore the role, understand the team, and speak with '+escapeHtml(ship.lead)+' before sending an interest request. Nobody is added to a Ship automatically.</div><button class="button button-dark" id="talkTeam" style="width:100%;margin-top:16px">Talk to the Team Head <span>↗</span></button><div class="form-footnote">Demo flow: messaging is not connected, so this opens a local question draft rather than sending a message.</div>';
+  }
+  $("#detailContent").innerHTML=markup;
+  if(!request&&detailPhase==="talk"){
+    $("#saveQuestion").addEventListener("click",()=>{
+      const question=$("#teamQuestion").value.trim();
+      if(!question){showToast("Write a question before saving your draft.");return;}
+      saveRequest(ship.id+"-question",{question:question,createdAt:new Date().toISOString()});
+      $("#questionSaved").innerHTML='<div class="interest-status">Question draft saved locally. It has not been sent to the Team Head.</div>';
+      showToast("Question draft saved on this device.");
     });
-    filterCards();
+    $("#continueInterest").addEventListener("click",renderInterestForm);
+  }else if(!request){
+    $("#talkTeam").addEventListener("click",()=>{detailPhase="talk";renderShipDetail();});
+  }
+}
+function renderInterestForm(){
+  const ship=currentDetailShip;if(!ship)return;
+  $("#detailContent").innerHTML='<div class="eyebrow"><span class="eyebrow-mark"></span> INTEREST REQUEST · DEMO</div><h2 id="detailTitle">Tell '+escapeHtml(ship.lead)+' why this Ship matters to you.</h2><p>Share what you could contribute and what you would like to understand. The Team Head would review this before you enter the crew.</p><div class="interest-form"><label for="interestNote">YOUR NOTE TO THE TEAM HEAD</label><textarea id="interestNote" placeholder="I’m interested because… I could contribute…"></textarea><button class="button button-coral" id="sendInterest">Save demo interest request <span>↗</span></button><p class="form-footnote">This is saved locally only. It will not be delivered to a real person.</p></div><div class="detail-subhead">WHAT HAPPENS NEXT?</div><div class="interest-status">In the full product, '+escapeHtml(ship.lead)+' reviews your request. Only after acceptance would you enter the Crew Workspace. This demo does not simulate acceptance.</div>';
+  $("#sendInterest").addEventListener("click",()=>{
+    const note=$("#interestNote").value.trim();
+    if(!note){showToast("Add a short note before saving your request.");return;}
+    saveRequest(ship.id,{note:note,createdAt:new Date().toISOString(),status:"demo-requested"});
+    renderShipDetail();showToast("Demo interest request saved locally.");
   });
+}
+
+document.addEventListener("click",event=>{
+  const start=event.target.closest("[data-start]");
+  if(start){startOnboarding();return;}
+  const home=event.target.closest("[data-home]");
+  if(home){event.preventDefault();goHome();return;}
+  const shipFilter=event.target.closest("[data-ship-filter]");
+  if(shipFilter){
+    activeShipFilter=shipFilter.dataset.shipFilter;
+    $$("[data-ship-filter]").forEach(button=>{const active=button===shipFilter;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});
+    $$(".ship-card").forEach(card=>card.hidden=activeShipFilter!=="all"&&card.dataset.shipCategory!==activeShipFilter);
+    return;
+  }
+  const detail=event.target.closest("[data-ship]");
+  if(detail){openShipDetail(detail.dataset.ship);return;}
+  const recommended=event.target.closest("[data-open-ship]");
+  if(recommended){showView("landing");openShipDetail(recommended.dataset.openShip);return;}
+  if(event.target.closest("[data-close-detail]")){closeShipDetail();return;}
+  const choice=event.target.closest("[data-choice]");
+  if(choice){
+    toggleArray(choice.dataset.choice,choice.dataset.value);renderStep();return;
+  }
+  const skill=event.target.closest("[data-skill]");
+  if(skill){
+    const name=skill.dataset.skill;
+    if(profile.skills[name])delete profile.skills[name];else profile.skills[name]="Comfortable";
+    saveProfile();renderStep();return;
+  }
+  const availability=event.target.closest("[data-availability]");
+  if(availability){profile.availability=availability.dataset.availability;saveProfile();renderStep();return;}
+  const time=event.target.closest("[data-time]");
+  if(time){toggleArray("times",time.dataset.time);renderStep();return;}
+  const style=event.target.closest("[data-style]");
+  if(style){profile.style=style.dataset.style;saveProfile();renderStep();return;}
 });
-searchInput.addEventListener('input', filterCards);
+$("#stepContinue").addEventListener("click",nextStep);
+$("#stepBack").addEventListener("click",()=>{if(currentStep>0){currentStep--;renderStep();}});
+$("#saveExit").addEventListener("click",()=>{saveProfile();goHome();showToast("Your progress has been saved on this device.");});
+$("#editProfile").addEventListener("click",startEditProfile);
+$("#returnLanding").addEventListener("click",goHome);
+$("#navToggle").addEventListener("click",()=>{
+  const open=$("#mainNav").classList.toggle("open");
+  $("#navToggle").setAttribute("aria-expanded",String(open));
+  $("#navToggle").setAttribute("aria-label",open?"Close navigation":"Open navigation");
+});
+$$(".main-nav a").forEach(link=>link.addEventListener("click",()=>{$("#mainNav").classList.remove("open");$("#navToggle").setAttribute("aria-expanded","false");}));
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("#detailLayer").hidden)closeShipDetail();});
+$("#year").textContent=new Date().getFullYear();
+$("#onboardingContent").addEventListener("change",event=>{
+  const select=event.target.closest("[data-confidence]");
+  if(select){profile.skills[select.dataset.confidence]=select.value;saveProfile();}
+});
+showView("landing");
