@@ -184,6 +184,7 @@ async function handleAuthSubmit(event){
   submit.textContent=authMode==="signup"?"Creating account…":"Signing in…";
   try{
     if(authMode==="signup"){
+      profile.displayName=displayName;saveProfile();
       const {data,error}=await supabaseClient.auth.signUp({
         email,password,
         options:{
@@ -347,6 +348,7 @@ async function showDiscovery(){
         stage:row.stage,progress:row.progress,
         crew:"Up to "+row.crew_capacity,time:row.weekly_commitment,
         description:(row.tagline?row.tagline+" — ":"")+row.description,
+        why:"Your skills, interests, and working rhythm may complement this Ship’s current needs.",
         lead:"Team Head",capacity:row.crew_capacity
       };
     });
@@ -365,7 +367,8 @@ async function showDiscovery(){
   const shipSource=usingLiveShips?otherBuildersShips:mockShips;
   const ranked=shipSource.map(ship=>({...ship,score:matchingScore(ship)})).sort((a,b)=>b.score-a.score);
   $("#recommendedShips").innerHTML=ranked.length?ranked.slice(0,6).map(ship=>'<article class="recommend-card"><div class="recommend-top"><span class="recommend-category">'+escapeHtml(ship.category)+'</span><span class="match-score">'+ship.score+'% MATCH</span></div><h3>'+escapeHtml(ship.name)+'</h3><p>'+escapeHtml(ship.description)+'</p><div class="recommend-roles">'+ship.roles.slice(0,3).map(r=>'<span>'+escapeHtml(r)+'</span>').join("")+'</div><div class="match-explain">'+escapeHtml(shipExplanation(ship))+'</div><button class="recommend-action" '+(ship.isLive?'data-open-ship':'data-open-ship')+'="'+escapeHtml(ship.id)+'">Explore this Ship ↗</button></article>').join(""):'<div class="thread-empty">No published Ships yet. Be the first to post an idea and invite your future crew.</div>';
-  $("#discoveryStatus").innerHTML='<i></i> '+(usingLiveShips||usingLivePeople?'LIVE COMMUNITY DATA':'PERSONALIZED EXAMPLE MATCHES');
+  const discoveryLabel=usingLiveShips&&usingLivePeople?"LIVE SHIPS + LIVE BUILDERS":usingLiveShips?"LIVE SHIPS · SAMPLE PEOPLE":usingLivePeople?"LIVE BUILDERS · EXAMPLE SHIPS":"PERSONALIZED EXAMPLE MATCHES";
+  $("#discoveryStatus").innerHTML='<i></i> '+discoveryLabel;
   const peopleSource=usingLivePeople?livePeopleCache:mockPeople;
   const mySkills=Object.keys(profile.skills);
   const rankedPeople=peopleSource.map(person=>{
