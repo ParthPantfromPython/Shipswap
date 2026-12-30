@@ -650,7 +650,7 @@ function renderShipDetail(){
     '<button class="button button-coral" id="createShipFromConcept" style="width:100%;margin-top:16px">Create your own Ship <span>↗</span></button>'+
     '<p class="form-footnote">Bring your own idea, define the roles you need, and invite the right crew to build it with you.</p>';
   $("#detailContent").innerHTML=markup;
-  $("#createShipFromConcept").addEventListener("click",openCreateShipPanel);
+  $("#createShipFromConcept").addEventListener("click",()=>{closeShipDetail();openCreateShipPanel();});
 }
 function renderInterestForm(){
   const ship=currentDetailShip;if(!ship)return;
