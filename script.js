@@ -427,15 +427,196 @@ function saveRequest(shipId,data){
   const requests=getRequests();requests[shipId]=data;
   try{localStorage.setItem(REQUESTS_KEY,JSON.stringify(requests))}catch(error){}
 }
-function openShipDetail(shipId){
-  const ship=mockShips.find(x=>x.id===shipId);if(!ship)return;
-  currentDetailShip=ship;detailPhase="discover";renderShipDetail();
+async function openShipDetail(shipId){
+  const ship=mockShips.find(x=>x.id===shipId)||liveShipsCache.find(x=>x.id===shipId);
+  if(!ship)return;
+  currentDetailShip=ship;detailPhase="discover";currentConversationId=null;currentInterestRequest=null;
+  if(ship.isLive&&supabaseClient&&currentUser){
+    if(ship.created_by!==currentUser.id){
+      const [conversation,request]=await Promise.all([
+        supabaseClient.from("ship_conversations").select("id,status")
+          .eq("ship_id",ship.id).eq("requester_id",currentUser.id).maybeSingle(),
+        supabaseClient.from("ship_interest_requests").select("id,status,message,role_id")
+          .eq("ship_id",ship.id).eq("requester_id",currentUser.id).maybeSingle()
+      ]);
+      if(conversation.data)currentConversationId=conversation.data.id;
+      if(request.data)currentInterestRequest=request.data;
+    }
+    await renderLiveShipDetail();
+  }else{
+    renderShipDetail();
+  }
   $("#detailLayer").hidden=false;document.body.style.overflow="hidden";
 }
 function closeShipDetail(){
-  $("#detailLayer").hidden=true;document.body.style.overflow="";currentDetailShip=null;
+  $("#detailLayer").hidden=true;document.body.style.overflow="";
+  currentDetailShip=null;currentConversationId=null;currentInterestRequest=null;
+}
+
+async function renderLiveShipDetail(){
+  const ship=currentDetailShip;if(!ship)return;
+  const isOwner=currentUser&&ship.created_by===currentUser.id;
+  let membership=false;
+  if(currentInterestRequest&&currentInterestRequest.status==="accepted")membership=true;
+  const roleRows=ship.roleRecords||[];
+  let markup='<div class="eyebrow"><span class="eyebrow-mark"></span> '+escapeHtml(ship.category)+' · LIVE SHIP</div><h2 id="detailTitle">'+escapeHtml(ship.name)+'</h2><p>'+escapeHtml(ship.description)+'</p><div class="detail-progress"><div><span>SHIP PROGRESS</span><strong>'+ship.progress+'%</strong></div><div class="progress-track"><i style="width:'+ship.progress+'%"></i></div></div><div class="detail-subhead">THE CREW & THE RHYTHM</div><div class="detail-role-list"><div class="detail-role"><strong>Team Head</strong><span>'+(isOwner?"You": "Ship owner")+'</span></div><div class="detail-role"><strong>Weekly commitment</strong><span>'+escapeHtml(ship.time)+'</span></div><div class="detail-role"><strong>Team capacity</strong><span>'+escapeHtml(String(ship.capacity||4))+' people</span></div><div class="detail-role"><strong>Stage</strong><span>'+escapeHtml(ship.stage)+'</span></div></div><div class="detail-subhead">ROLES THIS SHIP NEEDS</div><div class="detail-role-list">'+(roleRows.length?roleRows.map(role=>'<div class="detail-role"><strong>'+escapeHtml(role.title)+'</strong><span>'+escapeHtml(String(role.openings||1))+' opening(s)</span></div>').join(""):'<div class="thread-empty">The Team Head has not added role slots yet.</div>')+'</div>';
+  if(isOwner){
+    markup+='<div class="interest-status"><strong>You are the Team Head.</strong><br>People can explore your Ship, talk to you first, and send an interest request. Review requests in your Crew Inbox.</div><button class="button button-dark" id="openOwnerWorkspace" style="width:100%;margin-top:15px">Open Crew Workspace <span>↗</span></button><div id="liveWorkspaceArea"></div>';
+  }else if(membership){
+    markup+='<div class="interest-status"><strong>You are in the crew.</strong><br>Your interest request was accepted. The Crew Workspace is now available.</div><div id="liveWorkspaceArea"></div>';
+  }else if(currentInterestRequest&&currentInterestRequest.status==="pending"){
+    markup+='<div class="interest-status"><strong>Interest request sent.</strong><br>The Team Head has your request. You will enter the Crew Workspace only after they accept.</div>';
+  }else if(currentInterestRequest&&currentInterestRequest.status==="rejected"){
+    markup+='<div class="interest-status"><strong>This request was declined.</strong><br>You are not in this Ship crew. You can still explore other Ships.</div>';
+  }else if(currentConversationId){
+    markup+='<div class="interest-status"><strong>Talk first. Then opt in.</strong><br>Your conversation with the Team Head is open below.</div><div id="liveConversationArea"></div><div id="liveInterestArea"></div>';
+  }else{
+    markup+='<div class="interest-status"><strong>Talk first. Then opt in.</strong><br>Ask the Team Head about the project and role before sending an interest request. Nobody is added automatically.</div><button class="button button-dark" id="startLiveTalk" style="width:100%;margin-top:15px">Talk to the Team Head <span>↗</span></button><p class="form-footnote">Your message stays between you and this Ship’s Team Head.</p>';
+  }
+  $("#detailContent").innerHTML=markup;
+  if(isOwner||membership){
+    $("#openOwnerWorkspace")?.addEventListener("click",()=>loadWorkspaceThread(ship.id));
+    await loadWorkspaceThread(ship.id);
+  }else if(currentConversationId){
+    await loadLiveConversation();
+  }else if(!currentInterestRequest){
+    $("#startLiveTalk")?.addEventListener("click",startLiveConversation);
+  }
+}
+
+async function startLiveConversation(){
+  const ship=currentDetailShip;
+  if(!ship||!currentUser||!supabaseClient)return;
+  if(ship.created_by===currentUser.id){showToast("You are the Team Head of this Ship.");return;}
+  let {data:conversation,error}=await supabaseClient.from("ship_conversations")
+    .select("id,status").eq("ship_id",ship.id).eq("requester_id",currentUser.id).maybeSingle();
+  if(error){showToast("Could not open conversation: "+error.message);return;}
+  if(!conversation){
+    const result=await supabaseClient.from("ship_conversations").insert({
+      ship_id:ship.id,requester_id:currentUser.id,team_head_id:ship.created_by
+    }).select("id,status").single();
+    conversation=result.data;error=result.error;
+    if(error){
+      const retry=await supabaseClient.from("ship_conversations").select("id,status")
+        .eq("ship_id",ship.id).eq("requester_id",currentUser.id).maybeSingle();
+      conversation=retry.data;error=retry.error;
+    }
+  }
+  if(error||!conversation){showToast("Could not start the conversation.");return;}
+  currentConversationId=conversation.id;
+  await renderLiveShipDetail();
+}
+async function loadLiveConversation(){
+  if(!currentConversationId)return;
+  const {data:messages,error}=await supabaseClient.from("ship_messages")
+    .select("id,sender_id,body,created_at").eq("conversation_id",currentConversationId)
+    .order("created_at",{ascending:true}).limit(100);
+  if(error){$("#liveConversationArea").innerHTML='<div class="interest-status">Could not load messages: '+escapeHtml(error.message)+'</div>';return;}
+  const list=messages||[];
+  const rows=list.length?list.map(message=>'<div class="thread-message '+(message.sender_id===currentUser.id?"mine":"")+'">'+escapeHtml(message.body)+'<small>'+(message.sender_id===currentUser.id?"YOU":"TEAM HEAD")+' · '+new Date(message.created_at).toLocaleString()+'</small></div>').join(""):'<div class="thread-empty">Start with a thoughtful question about the Ship, the role, or how the crew works.</div>';
+  $("#liveConversationArea").innerHTML='<div class="message-thread"><div class="thread-head"><span>TEAM HEAD CONVERSATION</span><button class="thread-refresh" id="refreshLiveMessages">Refresh ↻</button></div><div class="thread-messages" id="threadMessages">'+rows+'</div><form class="thread-compose" id="liveMessageForm"><textarea id="liveMessageBody" maxlength="5000" placeholder="Write a message to the Team Head…" required></textarea><button class="button button-dark" type="submit">Send message <span>↗</span></button></form></div>';
+  $("#liveMessageForm").addEventListener("submit",sendLiveMessage);
+  $("#refreshLiveMessages").addEventListener("click",loadLiveConversation);
+  if(list.length){
+    renderLiveInterestForm();
+  }else{
+    $("#liveInterestArea").innerHTML='<div class="interest-status">After you have talked with the Team Head, you can send a separate interest request. This keeps joining deliberate.</div>';
+  }
+}
+async function sendLiveMessage(event){
+  event.preventDefault();
+  const body=$("#liveMessageBody").value.trim();
+  if(!body)return;
+  const {error}=await supabaseClient.from("ship_messages").insert({
+    conversation_id:currentConversationId,sender_id:currentUser.id,body
+  });
+  if(error){showToast("Message could not be sent: "+error.message);return;}
+  await loadLiveConversation();
+}
+function renderLiveInterestForm(){
+  if(currentInterestRequest||!currentDetailShip)return;
+  const roles=currentDetailShip.roleRecords||[];
+  const options=roles.map(role=>'<option value="'+role.id+'">'+escapeHtml(role.title)+'</option>').join("");
+  $("#liveInterestArea").innerHTML='<div class="interest-form"><label for="liveInterestRole">ROLE YOU WOULD LIKE TO CONTRIBUTE TO</label><select id="liveInterestRole"><option value="">General interest / flexible role</option>'+options+'</select><label for="liveInterestNote" style="margin-top:12px">YOUR INTEREST REQUEST TO THE TEAM HEAD</label><textarea id="liveInterestNote" maxlength="2000" placeholder="What could you contribute, and why does this Ship matter to you?" required></textarea><button class="button button-coral" id="sendLiveInterest">Send Interest Request <span>↗</span></button><p class="form-footnote">The Team Head must accept before you become a crew member.</p></div>';
+  $("#sendLiveInterest").addEventListener("click",sendLiveInterest);
+}
+async function sendLiveInterest(){
+  const ship=currentDetailShip;
+  const message=$("#liveInterestNote").value.trim();
+  const roleId=$("#liveInterestRole").value||null;
+  if(!message){showToast("Add a short note to your request.");return;}
+  const {data,error}=await supabaseClient.from("ship_interest_requests").insert({
+    ship_id:ship.id,requester_id:currentUser.id,team_head_id:ship.created_by,
+    role_id:roleId,message,status:"pending"
+  }).select("id,status").single();
+  if(error){showToast("Could not submit interest: "+error.message);return;}
+  currentInterestRequest=data;
+  await renderLiveShipDetail();
+  showToast("Interest request sent to the Team Head.");
+}
+async function loadWorkspaceThread(shipId){
+  const {data:messages,error}=await supabaseClient.from("ship_workspace_messages")
+    .select("id,sender_id,body,created_at").eq("ship_id",shipId)
+    .order("created_at",{ascending:true}).limit(120);
+  if(error){const node=$("#liveWorkspaceArea");if(node)node.innerHTML='<div class="interest-status">Workspace access is not available: '+escapeHtml(error.message)+'</div>';return;}
+  const rows=(messages||[]).map(message=>'<div class="thread-message '+(message.sender_id===currentUser.id?"mine":"")+'">'+escapeHtml(message.body)+'<small>'+(message.sender_id===currentUser.id?"YOU":"CREW MEMBER")+' · '+new Date(message.created_at).toLocaleString()+'</small></div>').join("");
+  const node=$("#liveWorkspaceArea");if(!node)return;
+  node.innerHTML='<div class="detail-subhead">CREW WORKSPACE</div><div class="message-thread"><div class="thread-head"><span>SHIP CREW CHAT</span><button class="thread-refresh" id="refreshWorkspace">Refresh ↻</button></div><div class="thread-messages">'+(rows||'<div class="thread-empty">Your crew workspace is open. Start the conversation with a next step or update.</div>')+'</div><form class="thread-compose" id="workspaceMessageForm"><textarea id="workspaceMessageBody" maxlength="5000" placeholder="Share a progress update with your crew…" required></textarea><button class="button button-dark" type="submit">Post to workspace <span>↗</span></button></form></div>';
+  $("#workspaceMessageForm").addEventListener("submit",postWorkspaceMessage);
+  $("#refreshWorkspace").addEventListener("click",()=>loadWorkspaceThread(shipId));
+}
+async function postWorkspaceMessage(event){
+  event.preventDefault();
+  const body=$("#workspaceMessageBody").value.trim();if(!body)return;
+  const {error}=await supabaseClient.from("ship_workspace_messages").insert({
+    ship_id:currentDetailShip.id,sender_id:currentUser.id,body
+  });
+  if(error){showToast("Could not post to workspace: "+error.message);return;}
+  await loadWorkspaceThread(currentDetailShip.id);
+}
+
+function openCreateShipPanel(){
+  if(!currentUser){showAuth("signup");return;}
+  currentDetailShip=null;currentConversationId=null;currentInterestRequest=null;
+  $("#detailContent").innerHTML='<div class="eyebrow"><span class="eyebrow-mark"></span> GIVE YOUR IDEA A DESTINATION</div><h2 id="detailTitle">Create a new Ship.</h2><p>A good Ship has a clear goal, a stage, a rhythm, and roles people can understand before they join.</p><form class="ship-create-form" id="createShipForm"><div class="auth-field"><label for="newShipTitle">SHIP NAME</label><input id="newShipTitle" maxlength="80" placeholder="e.g. StudySidekick" required></div><div class="auth-field"><label for="newShipTagline">ONE-LINE IDEA</label><input id="newShipTagline" maxlength="140" placeholder="What are you trying to make?" required></div><div class="auth-field"><label for="newShipDescription">WHAT WILL THIS SHIP BUILD?</label><textarea id="newShipDescription" maxlength="4000" minlength="20" placeholder="Explain the goal, who it helps, and what a successful launch looks like…" required></textarea></div><div class="create-form-grid"><div class="auth-field"><label for="newShipCategory">CATEGORY</label><select id="newShipCategory"><option>Technology</option><option>Creative</option><option>Social impact</option><option>Education</option><option>Games</option><option>Business</option><option>Other</option></select></div><div class="auth-field"><label for="newShipStage">CURRENT STAGE</label><select id="newShipStage"><option value="idea">Idea</option><option value="planning">Planning</option><option value="building">Building</option></select></div><div class="auth-field"><label for="newShipTime">WEEKLY COMMITMENT</label><select id="newShipTime"><option>1–3 hrs/week</option><option selected>3–7 hrs/week</option><option>7–15 hrs/week</option><option>15+ hrs/week</option><option>Flexible</option></select></div><div class="auth-field"><label for="newShipCapacity">CREW CAPACITY</label><select id="newShipCapacity"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option><option>10</option></select></div></div><div class="auth-field"><label for="newShipInterests">INTEREST TAGS (COMMA-SEPARATED)</label><input id="newShipInterests" placeholder="e.g. Apps, AI, Education"></div><div class="auth-field"><label for="newShipRoles">ROLES YOU NEED (ONE PER LINE)</label><textarea id="newShipRoles" placeholder="Frontend developer&#10;UI designer&#10;AI / ML builder" required></textarea><p class="create-form-hint">Keep roles specific. People should understand what contribution the Ship needs.</p></div><button class="button button-coral" type="submit">Publish this Ship <span>↗</span></button><p class="form-footnote">Publishing makes this Ship discoverable to signed-in and public visitors. Only you can edit or archive it.</p></form>';
+  $("#detailLayer").hidden=false;document.body.style.overflow="hidden";
+  $("#createShipForm").addEventListener("submit",createShip);
+}
+async function createShip(event){
+  event.preventDefault();
+  if(!supabaseClient||!currentUser)return;
+  const roles=$("#newShipRoles").value.split(/\n|,/).map(x=>x.trim()).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i);
+  if(!roles.length){showToast("Add at least one role your Ship needs.");return;}
+  const interests=$("#newShipInterests").value.split(",").map(x=>x.trim()).filter(Boolean);
+  const button=$("#createShipForm").querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent="Publishing Ship…";
+  const {data:ship,error}=await supabaseClient.from("ships").insert({
+    created_by:currentUser.id,
+    title:$("#newShipTitle").value.trim(),
+    tagline:$("#newShipTagline").value.trim(),
+    description:$("#newShipDescription").value.trim(),
+    category:$("#newShipCategory").value,
+    stage:$("#newShipStage").value,
+    progress:0,
+    weekly_commitment:$("#newShipTime").value,
+    crew_capacity:Number($("#newShipCapacity").value),
+    interests:interests,
+    status:"published"
+  }).select("id").single();
+  if(error){button.disabled=false;button.textContent="Publish this Ship ↗";showToast("Could not publish Ship: "+error.message);return;}
+  const roleRows=roles.map(title=>({ship_id:ship.id,title,description:"",openings:1}));
+  const roleResult=await supabaseClient.from("ship_roles").insert(roleRows);
+  if(roleResult.error){
+    await supabaseClient.from("ships").delete().eq("id",ship.id);
+    button.disabled=false;button.textContent="Publish this Ship ↗";
+    showToast("Ship roles could not be saved: "+roleResult.error.message);return;
+  }
+  closeShipDetail();showToast("Your Ship is live. Find the crew you need.");
+  await showDiscovery();
 }
 function renderShipDetail(){
+  if(currentDetailShip&&currentDetailShip.isLive){renderLiveShipDetail();return;}
+
   const ship=currentDetailShip;if(!ship)return;
   const request=getRequests()[ship.id];
   const phases=["Discover","Understand role","Talk to team","Interest request","Accepted","Crew workspace"];
