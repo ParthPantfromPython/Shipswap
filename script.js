@@ -1,6 +1,5 @@
 /* Ship Swap — Supabase-powered collaboration experience */
 const STORAGE_KEY = "shipswap-profile-v2";
-const REQUESTS_KEY = "shipswap-interest-requests-v1";
 const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
 
@@ -70,7 +69,6 @@ let currentStep = 0;
 let activeShipFilter = "all";
 let toastTimer = null;
 let currentDetailShip = null;
-let detailPhase = "discover";
 let authMode = "signup";
 
 let profile = loadProfile();
@@ -429,15 +427,10 @@ async function reviewInterestRequest(requestId,status){
 function startEditProfile(){
   profile.completed=false;saveProfile();currentStep=0;renderStep();$("#stepContinue").hidden=false;showView("onboarding");
 }
-function getRequests(){try{return JSON.parse(localStorage.getItem(REQUESTS_KEY)||"{}")}catch(error){return {};}}
-function saveRequest(shipId,data){
-  const requests=getRequests();requests[shipId]=data;
-  try{localStorage.setItem(REQUESTS_KEY,JSON.stringify(requests))}catch(error){}
-}
 async function openShipDetail(shipId){
   const ship=mockShips.find(x=>x.id===shipId)||liveShipsCache.find(x=>x.id===shipId);
   if(!ship)return;
-  currentDetailShip=ship;detailPhase="discover";currentConversationId=null;currentInterestRequest=null;
+  currentDetailShip=ship;currentConversationId=null;currentInterestRequest=null;
   if(ship.isLive&&supabaseClient&&currentUser){
     if(ship.created_by!==currentUser.id){
       const [conversation,request]=await Promise.all([
@@ -652,17 +645,6 @@ function renderShipDetail(){
   $("#detailContent").innerHTML=markup;
   $("#createShipFromConcept").addEventListener("click",()=>{closeShipDetail();openCreateShipPanel();});
 }
-function renderInterestForm(){
-  const ship=currentDetailShip;if(!ship)return;
-  $("#detailContent").innerHTML='<div class="eyebrow"><span class="eyebrow-mark"></span> INTEREST REQUEST · DEMO</div><h2 id="detailTitle">Tell '+escapeHtml(ship.lead)+' why this Ship matters to you.</h2><p>Share what you could contribute and what you would like to understand. The Team Head would review this before you enter the crew.</p><div class="interest-form"><label for="interestNote">YOUR NOTE TO THE TEAM HEAD</label><textarea id="interestNote" placeholder="I’m interested because… I could contribute…"></textarea><button class="button button-coral" id="sendInterest">Save demo interest request <span>↗</span></button><p class="form-footnote">This is saved locally only. It will not be delivered to a real person.</p></div><div class="detail-subhead">WHAT HAPPENS NEXT?</div><div class="interest-status">In the full product, '+escapeHtml(ship.lead)+' reviews your request. Only after acceptance would you enter the Crew Workspace. This demo does not simulate acceptance.</div>';
-  $("#sendInterest").addEventListener("click",()=>{
-    const note=$("#interestNote").value.trim();
-    if(!note){showToast("Add a short note before saving your request.");return;}
-    saveRequest(ship.id,{note:note,createdAt:new Date().toISOString(),status:"demo-requested"});
-    renderShipDetail();showToast("Demo interest request saved locally.");
-  });
-}
-
 $("#authForm").addEventListener("submit",handleAuthSubmit);
 $("#authModeToggle").addEventListener("click",()=>{
   authMode=authMode==="signup"?"signin":"signup";
