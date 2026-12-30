@@ -122,7 +122,8 @@ async function startOnboarding(){
   const {data,error}=await supabaseClient.auth.getSession();
   if(error||!data.session){showAuth("signup");return;}
   currentUser=data.session.user;
-  await loadProfileFromDatabase();
+  try{await loadProfileFromDatabase();}catch(loadError){showToast("We couldn't load your shared profile: "+(loadError.message||"Please try again."));return;}
+  if(profile.completed){await showDiscovery();return;}
   beginOnboarding();
 }
 function goHome(){
@@ -131,39 +132,53 @@ function goHome(){
 
 async function loadProfileFromDatabase(){
   if(!supabaseClient||!currentUser)return;
-  const {data,error}=await supabaseClient.from("profiles")
-    .select("display_name,headline,identities,skills,goals,interests,availability,preferred_times,collaboration_style")
-    .eq("id",currentUser.id).maybeSingle();
-  if(error){console.error("Profile load failed:",error.message);return;}
-  if(!data)return;
+  let {data,error}=await supabaseClient.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+  if(error)throw error;
+  if(!data){
+    const created=await supabaseClient.from("profiles").upsert({
+      id:currentUser.id,
+      display_name:profile.displayName||currentUser.user_metadata?.display_name||"",
+      onboarding_completed:false
+    },{onConflict:"id"}).select("*").single();
+    if(created.error)throw created.error;
+    data=created.data;
+  }
+  const skillRows=Array.isArray(data.skills)?data.skills:[];
+  const skillMap={};
+  skillRows.forEach(item=>{
+    if(item&&item.name)skillMap[item.name]=item.confidence||"Comfortable";
+  });
   profile={
     ...profile,
     displayName:data.display_name||currentUser.user_metadata?.display_name||"",
-    identity:data.identities||[],
-    skills:data.skills||{},
-    goals:data.goals||[],
-    interests:data.interests||[],
+    identity:Array.isArray(data.identities)?data.identities:[],
+    skills:skillMap,
+    goals:Array.isArray(data.goals)?data.goals:[],
+    interests:Array.isArray(data.interests)?data.interests:[],
     availability:data.availability||"",
-    times:data.preferred_times||[],
-    style:data.collaboration_style||"",
-    completed:!!((data.identities||[]).length&&(data.interests||[]).length)
+    times:Array.isArray(data.times)?data.times:[],
+    style:data.collab_style||"",
+    completed:!!data.onboarding_completed
   };
   saveProfile();
 }
 async function persistProfileToDatabase(){
   if(!supabaseClient||!currentUser)throw new Error("Sign in before saving your Ship Profile.");
-  const {error}=await supabaseClient.from("profiles").update({
+  const skills=Object.entries(profile.skills||{}).map(([name,confidence])=>({name,confidence}));
+  const {error}=await supabaseClient.from("profiles").upsert({
+    id:currentUser.id,
     display_name:profile.displayName||currentUser.user_metadata?.display_name||"",
     headline:profile.identity.slice(0,3).join(" · "),
     identities:profile.identity,
-    skills:profile.skills,
+    skills:skills,
     goals:profile.goals,
     interests:profile.interests,
     availability:profile.availability,
-    preferred_times:profile.times,
-    collaboration_style:profile.style,
+    times:profile.times,
+    collab_style:profile.style,
+    onboarding_completed:true,
     updated_at:new Date().toISOString()
-  }).eq("id",currentUser.id);
+  },{onConflict:"id"});
   if(error)throw error;
 }
 async function handleAuthSubmit(event){
@@ -206,7 +221,8 @@ async function handleAuthSubmit(event){
       if(error)throw error;
       currentUser=data.user;
       await loadProfileFromDatabase();
-      saveProfile();beginOnboarding();
+      saveProfile();
+      if(profile.completed)await showDiscovery();else beginOnboarding();
     }
   }catch(error){
     message.textContent=error.message||"We couldn't complete sign-in. Please try again.";
@@ -319,76 +335,15 @@ function shipExplanation(ship){
   return ship.why;
 }
 async function showDiscovery(){
-  profile.completed=true;saveProfile();
-  $("#welcomeName").textContent=(profile.identity[0]||"Builder")+".";
-  const pills=profile.identity.slice(0,2).concat(Object.keys(profile.skills).slice(0,3),profile.interests.slice(0,2),[profile.availability,profile.style]).filter(Boolean);
-  $("#discoveryProfileStrip").innerHTML=pills.map(x=>'<span class="profile-pill">'+escapeHtml(x)+'</span>').join("");
-
-  liveShipsCache=[];livePeopleCache=[];
-  if(supabaseClient&&currentUser){
-    const [shipResult,peopleResult]=await Promise.all([
-      supabaseClient.from("ships")
-        .select("id,created_by,title,tagline,description,category,stage,progress,weekly_commitment,crew_capacity,interests,created_at,ship_roles(id,title,description,openings)")
-        .eq("status","published").order("created_at",{ascending:false}).limit(60),
-      supabaseClient.from("profiles")
-        .select("id,display_name,headline,identities,skills,goals,interests,availability,preferred_times,collaboration_style")
-        .eq("is_public",true).neq("id",currentUser.id).limit(60)
-    ]);
-    if(shipResult.error)console.warn("Could not load live Ships:",shipResult.error.message);
-    if(peopleResult.error)console.warn("Could not load live builders:",peopleResult.error.message);
-    liveShipsCache=(shipResult.data||[]).map(row=>{
-      const roleRecords=row.ship_roles||[];
-      return {
-        id:row.id,isLive:true,created_by:row.created_by,name:row.title,
-        category:(row.category||"Other").toUpperCase(),
-        interests:row.interests||[],skills:roleRecords.map(role=>role.title),
-        roles:roleRecords.map(role=>role.title),roleRecords,
-        stage:row.stage,progress:row.progress,
-        crew:"Up to "+row.crew_capacity,time:row.weekly_commitment,
-        description:(row.tagline?row.tagline+" — ":"")+row.description,
-        why:"Your skills, interests, and working rhythm may complement this Ship’s current needs.",
-        lead:"Team Head",capacity:row.crew_capacity
-      };
-    });
-    livePeopleCache=(peopleResult.data||[]).map(row=>({
-      id:row.id,display_name:row.display_name||"Ship Swap builder",
-      initials:(row.display_name||"SS").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase(),
-      role:row.headline||((row.identities||[]).slice(0,2).join(" · ")||"Builder"),
-      skills:Object.keys(row.skills||{}),interests:row.interests||[],
-      style:row.collaboration_style||"Flexible"
-    }));
+  profile.completed=true;
+  saveProfile();
+  if(window.renderShipSwapWorkspace){
+    await window.renderShipSwapWorkspace();
+  }else{
+    showView("discovery");
+    $("#discoveryStatus").textContent="Your Ship Swap workspace is loading…";
   }
-
-  const otherBuildersShips=liveShipsCache.filter(ship=>ship.created_by!==currentUser.id);
-  const usingLiveShips=otherBuildersShips.length>0;
-  const usingLivePeople=livePeopleCache.length>0;
-  const shipSource=usingLiveShips?otherBuildersShips:mockShips;
-  const ranked=shipSource.map(ship=>({...ship,score:matchingScore(ship)})).sort((a,b)=>b.score-a.score);
-  $("#recommendedShips").innerHTML=ranked.length?ranked.slice(0,6).map(ship=>'<article class="recommend-card"><div class="recommend-top"><span class="recommend-category">'+escapeHtml(ship.category)+'</span><span class="match-score">'+ship.score+'% MATCH</span></div><h3>'+escapeHtml(ship.name)+'</h3><p>'+escapeHtml(ship.description)+'</p><div class="recommend-roles">'+ship.roles.slice(0,3).map(r=>'<span>'+escapeHtml(r)+'</span>').join("")+'</div><div class="match-explain">'+escapeHtml(shipExplanation(ship))+'</div><button class="recommend-action" '+(ship.isLive?'data-open-ship':'data-open-ship')+'="'+escapeHtml(ship.id)+'">Explore this Ship ↗</button></article>').join(""):'<div class="thread-empty">No published Ships yet. Be the first to post an idea and invite your future crew.</div>';
-  const discoveryLabel=usingLiveShips&&usingLivePeople?"LIVE SHIPS + LIVE BUILDERS":usingLiveShips?"LIVE SHIPS · SAMPLE PEOPLE":usingLivePeople?"LIVE BUILDERS · EXAMPLE SHIPS":"PERSONALIZED EXAMPLE MATCHES";
-  $("#discoveryStatus").innerHTML='<i></i> '+discoveryLabel;
-  const peopleSource=usingLivePeople?livePeopleCache:mockPeople;
-  const mySkills=Object.keys(profile.skills);
-  const rankedPeople=peopleSource.map(person=>{
-    const overlaps=(person.interests||[]).filter(x=>profile.interests.includes(x)).length;
-    const complementary=(person.skills||[]).filter(theirSkill=>!mySkills.some(mySkill=>roleSkillMatch(mySkill,theirSkill))).length;
-    const styleBoost=person.style&&person.style===profile.style?3:0;
-    const score=Math.min(96,Math.max(57,52+overlaps*9+Math.min(4,complementary)*5+styleBoost));
-    const reasons=[];
-    if(overlaps)reasons.push("Shared interest in "+person.interests.filter(x=>profile.interests.includes(x)).slice(0,2).join(" and "));
-    if(complementary)reasons.push("Brings skills that complement yours");
-    if(!reasons.length)reasons.push("A different perspective for a balanced crew");
-    return {...person,score,matchReason:reasons.join(" · ")};
-  }).sort((a,b)=>b.score-a.score).slice(0,6);
-  $("#recommendedPeople").innerHTML=rankedPeople.map(person=>'<article class="person-card"><div class="person-photo">'+escapeHtml(person.initials||"SS")+'</div><div class="person-info"><strong>'+escapeHtml(person.display_name||person.name)+'</strong><small>'+escapeHtml(person.role||"Builder")+'</small></div><span class="person-match">'+person.score+'%</span><div class="person-reason">'+escapeHtml(person.matchReason)+'.</div></article>').join("");
-  const myShips=liveShipsCache.filter(ship=>ship.created_by===currentUser.id);
-  $("#myShipsSection").hidden=myShips.length===0;
-  $("#myShipsList").innerHTML=myShips.map(ship=>'<article class="team-request-card"><div class="team-request-top"><strong>'+escapeHtml(ship.name)+'</strong><span>'+escapeHtml(ship.stage.toUpperCase())+' · '+ship.progress+'%</span></div><p>'+escapeHtml(ship.description)+'<br><br>'+escapeHtml(ship.roles.join(" · ")||"No roles added yet")+'</p><div class="team-request-actions"><button class="accept" data-open-ship="'+ship.id+'">Open Ship & Workspace ↗</button></div></article>').join("");
-  await loadTeamRequests();
-  $("#stepContinue").hidden=false;
-  showView("discovery");
 }
-
 async function loadTeamRequests(){
   const section=$("#teamRequestsSection");
   if(!section)return;
