@@ -23,7 +23,7 @@
     ["dashboard","⌂","Dashboard"],["opportunities","✦","Opportunities"],["explore","⌕","Explore"],
     ["match","✧","Skill matches"],["people","♧","People"],["skillswap","⇄","SkillSwap"],
     ["my-ships","⚓","My Ships"],["saved","♡","Saved Ships"],["requests","✉","Requests"],["messages","▤","Messages"],["profile","◉","Profile"],
-    ["notifications","♢","Notifications"],["settings","⚙","Settings"]
+    ["notifications","♢","Notifications"],["settings","⚙","Settings"],["settings","⚙","Settings"]
   ];
   const scoreShip=(ship)=>{
     const mineSkills=skillNames().map(x=>x.toLowerCase());
