@@ -60,14 +60,22 @@ const mockPeople = [
   {name:"Dev P.",initials:"DP",role:"Game maker · Sound designer",skills:["Game Development","Sound Design","Animation"],interests:["Games","Music","Media"],reason:"Brings the creative and technical pieces of playful products together."}
 ];
 
-let profile = loadProfile();
+const supabaseClient = window.shipSwapSupabase || null;
+let currentUser = null;
+let liveShipsCache = [];
+let livePeopleCache = [];
+let currentConversationId = null;
+let currentInterestRequest = null;
 let currentStep = 0;
 let activeShipFilter = "all";
 let toastTimer = null;
 let currentDetailShip = null;
 let detailPhase = "discover";
+let authMode = "signup";
 
-function emptyProfile(){return {identity:[],skills:{},goals:[],interests:[],availability:"",times:[],style:"",completed:false};}
+let profile = loadProfile();
+
+function emptyProfile(){return {displayName:"",identity:[],skills:{},goals:[],interests:[],availability:"",times:[],style:"",completed:false};}
 function loadProfile(){
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -83,17 +91,129 @@ function showToast(message){
 function showView(view){
   $("#landingView").hidden=view!=="landing";
   $("#siteFooter").hidden=view!=="landing";
+  $("#authView").hidden=view!=="auth";
   $("#onboardingView").hidden=view!=="onboarding";
   $("#discoveryView").hidden=view!=="discovery";
   $("#siteHeader").hidden=view!=="landing";
   document.body.classList.toggle("app-open",view!=="landing");
   window.scrollTo({top:0,behavior:"auto"});
 }
-function startOnboarding(){
+function showAuth(mode="signup"){
+  authMode=mode;
+  updateAuthMode();
+  $("#authMessage").textContent="";
+  $("#authMessage").className="auth-message";
+  showView("auth");
+}
+function updateAuthMode(){
+  const signup=authMode==="signup";
+  $("#authTitle").textContent=signup?"Create your account":"Welcome back";
+  $("#authDescription").textContent=signup?"A home for your skills, ideas, and collaborations.":"Sign in to return to your Ship Profile and crew.";
+  $("#authNameField").hidden=!signup;
+  $("#authName").required=signup;
+  $("#authPassword").autocomplete=signup?"new-password":"current-password";
+  $("#authSubmit").innerHTML=signup?'Create account <span>↗</span>':'Sign in <span>↗</span>';
+  $("#authToggleText").textContent=signup?"Already have an account?":"New to Ship Swap?";
+  $("#authModeToggle").textContent=signup?"Sign in":"Create an account";
+}
+function beginOnboarding(){
   currentStep=0;renderStep();$("#stepContinue").hidden=false;showView("onboarding");
+}
+async function startOnboarding(){
+  if(!supabaseClient){showAuth("signup");$("#authMessage").textContent="The Ship Swap database client could not load. Refresh this page and try again.";$("#authMessage").classList.add("error");return;}
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error||!data.session){showAuth("signup");return;}
+  currentUser=data.session.user;
+  await loadProfileFromDatabase();
+  beginOnboarding();
 }
 function goHome(){
   showView("landing");$("#mainNav").classList.remove("open");$("#navToggle").setAttribute("aria-expanded","false");
+}
+
+async function loadProfileFromDatabase(){
+  if(!supabaseClient||!currentUser)return;
+  const {data,error}=await supabaseClient.from("profiles")
+    .select("display_name,headline,identities,skills,goals,interests,availability,preferred_times,collaboration_style")
+    .eq("id",currentUser.id).maybeSingle();
+  if(error){console.error("Profile load failed:",error.message);return;}
+  if(!data)return;
+  profile={
+    ...profile,
+    displayName:data.display_name||currentUser.user_metadata?.display_name||"",
+    identity:data.identities||[],
+    skills:data.skills||{},
+    goals:data.goals||[],
+    interests:data.interests||[],
+    availability:data.availability||"",
+    times:data.preferred_times||[],
+    style:data.collaboration_style||"",
+    completed:!!((data.identities||[]).length&&(data.interests||[]).length)
+  };
+  saveProfile();
+}
+async function persistProfileToDatabase(){
+  if(!supabaseClient||!currentUser)throw new Error("Sign in before saving your Ship Profile.");
+  const {error}=await supabaseClient.from("profiles").update({
+    display_name:profile.displayName||currentUser.user_metadata?.display_name||"",
+    headline:profile.identity.slice(0,3).join(" · "),
+    identities:profile.identity,
+    skills:profile.skills,
+    goals:profile.goals,
+    interests:profile.interests,
+    availability:profile.availability,
+    preferred_times:profile.times,
+    collaboration_style:profile.style,
+    updated_at:new Date().toISOString()
+  }).eq("id",currentUser.id);
+  if(error)throw error;
+}
+async function handleAuthSubmit(event){
+  event.preventDefault();
+  if(!supabaseClient){showToast("Supabase is not available. Please refresh.");return;}
+  const submit=$("#authSubmit");
+  const email=$("#authEmail").value.trim();
+  const password=$("#authPassword").value;
+  const displayName=$("#authName").value.trim();
+  const message=$("#authMessage");
+  message.textContent="";
+  message.className="auth-message";
+  if(authMode==="signup"&&displayName.length<2){message.textContent="Please enter your name.";message.classList.add("error");return;}
+  if(password.length<8){message.textContent="Use a password with at least 8 characters.";message.classList.add("error");return;}
+  submit.disabled=true;
+  submit.textContent=authMode==="signup"?"Creating account…":"Signing in…";
+  try{
+    if(authMode==="signup"){
+      const {data,error}=await supabaseClient.auth.signUp({
+        email,password,
+        options:{
+          data:{display_name:displayName},
+          emailRedirectTo:window.location.href.split("#")[0]
+        }
+      });
+      if(error)throw error;
+      if(!data.session){
+        message.textContent="Check your inbox and confirm your email. Then return here and sign in to continue. Your onboarding answers can be entered after confirmation.";
+        message.className="auth-message";
+        submit.disabled=false;updateAuthMode();return;
+      }
+      currentUser=data.user;
+      profile.displayName=displayName;
+      await loadProfileFromDatabase();
+      if(!profile.displayName)profile.displayName=displayName;
+      saveProfile();beginOnboarding();
+    }else{
+      const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      currentUser=data.user;
+      await loadProfileFromDatabase();
+      saveProfile();beginOnboarding();
+    }
+  }catch(error){
+    message.textContent=error.message||"We couldn't complete sign-in. Please try again.";
+    message.classList.add("error");
+    submit.disabled=false;updateAuthMode();
+  }
 }
 function toggleArray(key,value){
   profile[key]=profile[key].includes(value)?profile[key].filter(x=>x!==value):profile[key].concat(value);
