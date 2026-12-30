@@ -268,11 +268,20 @@ function validateStep(){
   if(!valid[currentStep]){showToast(errors[currentStep]);return false;}
   return true;
 }
-function nextStep(){
+async function nextStep(){
   if(!validateStep())return;
   saveProfile();
   if(currentStep<5){currentStep++;renderStep();return;}
-  profile.completed=true;saveProfile();renderCompletion();showView("onboarding");
+  profile.completed=true;saveProfile();
+  $("#stepContinue").disabled=true;$("#stepContinue").textContent="Saving your profile…";
+  try{
+    await persistProfileToDatabase();
+    renderCompletion();showView("onboarding");
+  }catch(error){
+    profile.completed=false;saveProfile();
+    showToast("Your profile is saved on this device, but couldn't sync: "+(error.message||"database error"));
+    $("#stepContinue").disabled=false;$("#stepContinue").innerHTML='Create my profile <span>→</span>';
+  }
 }
 function renderCompletion(){
   $("#stepCounter").textContent="READY / 06";
@@ -310,27 +319,106 @@ function shipExplanation(ship){
   if(shared.length)return "You both point toward "+shared.slice(0,2).join(" and ")+" — a good reason to learn more.";
   return ship.why;
 }
-function showDiscovery(){
+async function showDiscovery(){
   profile.completed=true;saveProfile();
   $("#welcomeName").textContent=(profile.identity[0]||"Builder")+".";
   const pills=profile.identity.slice(0,2).concat(Object.keys(profile.skills).slice(0,3),profile.interests.slice(0,2),[profile.availability,profile.style]).filter(Boolean);
   $("#discoveryProfileStrip").innerHTML=pills.map(x=>'<span class="profile-pill">'+escapeHtml(x)+'</span>').join("");
-  const ranked=mockShips.map(ship=>({...ship,score:matchingScore(ship)})).sort((a,b)=>b.score-a.score);
-  $("#recommendedShips").innerHTML=ranked.slice(0,3).map(ship=>'<article class="recommend-card"><div class="recommend-top"><span class="recommend-category">'+escapeHtml(ship.category)+'</span><span class="match-score">'+ship.score+'% MATCH</span></div><h3>'+escapeHtml(ship.name)+'</h3><p>'+escapeHtml(ship.description)+'</p><div class="recommend-roles">'+ship.roles.slice(0,3).map(r=>'<span>'+escapeHtml(r)+'</span>').join("")+'</div><div class="match-explain">'+escapeHtml(shipExplanation(ship))+'</div><button class="recommend-action" data-open-ship="'+ship.id+'">Explore this Ship ↗</button></article>').join("");
-  const rankedPeople=mockPeople.map(person=>{
-    const overlaps=person.interests.filter(x=>profile.interests.includes(x)).length;
-    const related=person.skills.filter(x=>Object.keys(profile.skills).some(my=>roleSkillMatch(my,x))).length;
-    const score=Math.min(96,Math.max(57,55+overlaps*9+related*6));
+
+  liveShipsCache=[];livePeopleCache=[];
+  if(supabaseClient&&currentUser){
+    const [shipResult,peopleResult]=await Promise.all([
+      supabaseClient.from("ships")
+        .select("id,created_by,title,tagline,description,category,stage,progress,weekly_commitment,crew_capacity,interests,created_at,ship_roles(id,title,description,openings)")
+        .eq("status","published").order("created_at",{ascending:false}).limit(60),
+      supabaseClient.from("profiles")
+        .select("id,display_name,headline,identities,skills,goals,interests,availability,preferred_times,collaboration_style")
+        .eq("is_public",true).neq("id",currentUser.id).limit(60)
+    ]);
+    if(shipResult.error)console.warn("Could not load live Ships:",shipResult.error.message);
+    if(peopleResult.error)console.warn("Could not load live builders:",peopleResult.error.message);
+    liveShipsCache=(shipResult.data||[]).filter(row=>row.created_by!==currentUser.id).map(row=>{
+      const roleRecords=row.ship_roles||[];
+      return {
+        id:row.id,isLive:true,created_by:row.created_by,name:row.title,
+        category:(row.category||"Other").toUpperCase(),
+        interests:row.interests||[],skills:roleRecords.map(role=>role.title),
+        roles:roleRecords.map(role=>role.title),roleRecords,
+        stage:row.stage,progress:row.progress,
+        crew:"Up to "+row.crew_capacity,time:row.weekly_commitment,
+        description:(row.tagline?row.tagline+" — ":"")+row.description,
+        lead:"Team Head",capacity:row.crew_capacity
+      };
+    });
+    livePeopleCache=(peopleResult.data||[]).map(row=>({
+      id:row.id,display_name:row.display_name||"Ship Swap builder",
+      initials:(row.display_name||"SS").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase(),
+      role:row.headline||((row.identities||[]).slice(0,2).join(" · ")||"Builder"),
+      skills:Object.keys(row.skills||{}),interests:row.interests||[],
+      style:row.collaboration_style||"Flexible"
+    }));
+  }
+
+  const usingLiveShips=liveShipsCache.length>0;
+  const usingLivePeople=livePeopleCache.length>0;
+  const shipSource=usingLiveShips?liveShipsCache:mockShips;
+  const ranked=shipSource.map(ship=>({...ship,score:matchingScore(ship)})).sort((a,b)=>b.score-a.score);
+  $("#recommendedShips").innerHTML=ranked.length?ranked.slice(0,6).map(ship=>'<article class="recommend-card"><div class="recommend-top"><span class="recommend-category">'+escapeHtml(ship.category)+'</span><span class="match-score">'+ship.score+'% MATCH</span></div><h3>'+escapeHtml(ship.name)+'</h3><p>'+escapeHtml(ship.description)+'</p><div class="recommend-roles">'+ship.roles.slice(0,3).map(r=>'<span>'+escapeHtml(r)+'</span>').join("")+'</div><div class="match-explain">'+escapeHtml(shipExplanation(ship))+'</div><button class="recommend-action" '+(ship.isLive?'data-open-ship':'data-open-ship')+'="'+escapeHtml(ship.id)+'">Explore this Ship ↗</button></article>').join(""):'<div class="thread-empty">No published Ships yet. Be the first to post an idea and invite your future crew.</div>';
+  $("#discoveryStatus").innerHTML='<i></i> '+(usingLiveShips||usingLivePeople?'LIVE COMMUNITY DATA':'PERSONALIZED EXAMPLE MATCHES');
+  const peopleSource=usingLivePeople?livePeopleCache:mockPeople;
+  const mySkills=Object.keys(profile.skills);
+  const rankedPeople=peopleSource.map(person=>{
+    const overlaps=(person.interests||[]).filter(x=>profile.interests.includes(x)).length;
+    const complementary=(person.skills||[]).filter(theirSkill=>!mySkills.some(mySkill=>roleSkillMatch(mySkill,theirSkill))).length;
+    const styleBoost=person.style&&person.style===profile.style?3:0;
+    const score=Math.min(96,Math.max(57,52+overlaps*9+Math.min(4,complementary)*5+styleBoost));
     const reasons=[];
     if(overlaps)reasons.push("Shared interest in "+person.interests.filter(x=>profile.interests.includes(x)).slice(0,2).join(" and "));
-    if(related)reasons.push("Complementary skills for a balanced crew");
-    if(!reasons.length)reasons.push("A different perspective for your next collaboration");
+    if(complementary)reasons.push("Brings skills that complement yours");
+    if(!reasons.length)reasons.push("A different perspective for a balanced crew");
     return {...person,score,matchReason:reasons.join(" · ")};
-  }).sort((a,b)=>b.score-a.score).slice(0,3);
-  $("#recommendedPeople").innerHTML=rankedPeople.map(person=>'<article class="person-card"><div class="person-photo">'+escapeHtml(person.initials)+'</div><div class="person-info"><strong>'+escapeHtml(person.name)+'</strong><small>'+escapeHtml(person.role)+'</small></div><span class="person-match">'+person.score+'%</span><div class="person-reason">'+escapeHtml(person.matchReason)+'. '+escapeHtml(person.reason)+'</div></article>').join("");
+  }).sort((a,b)=>b.score-a.score).slice(0,6);
+  $("#recommendedPeople").innerHTML=rankedPeople.map(person=>'<article class="person-card"><div class="person-photo">'+escapeHtml(person.initials||"SS")+'</div><div class="person-info"><strong>'+escapeHtml(person.display_name||person.name)+'</strong><small>'+escapeHtml(person.role||"Builder")+'</small></div><span class="person-match">'+person.score+'%</span><div class="person-reason">'+escapeHtml(person.matchReason)+'.</div></article>').join("");
+  await loadTeamRequests();
   $("#stepContinue").hidden=false;
   showView("discovery");
 }
+
+async function loadTeamRequests(){
+  const section=$("#teamRequestsSection");
+  if(!section)return;
+  if(!supabaseClient||!currentUser){section.hidden=true;return;}
+  const {data:requests,error}=await supabaseClient.from("ship_interest_requests")
+    .select("id,ship_id,requester_id,role_id,message,created_at")
+    .eq("team_head_id",currentUser.id).eq("status","pending")
+    .order("created_at",{ascending:false});
+  if(error){console.warn("Could not load Ship requests:",error.message);section.hidden=true;return;}
+  if(!requests||!requests.length){section.hidden=true;return;}
+  const ids=[...new Set(requests.map(x=>x.requester_id))];
+  const shipIds=[...new Set(requests.map(x=>x.ship_id))];
+  const [profiles,ships]=await Promise.all([
+    supabaseClient.from("profiles").select("id,display_name,headline").in("id",ids),
+    supabaseClient.from("ships").select("id,title").in("id",shipIds)
+  ]);
+  const profileMap=new Map((profiles.data||[]).map(x=>[x.id,x]));
+  const shipMap=new Map((ships.data||[]).map(x=>[x.id,x]));
+  $("#teamRequestsList").innerHTML=requests.map(req=>{
+    const person=profileMap.get(req.requester_id)||{};
+    const ship=shipMap.get(req.ship_id)||{};
+    return '<article class="team-request-card"><div class="team-request-top"><strong>'+escapeHtml(person.display_name||"A builder")+'</strong><span>INTEREST REQUEST</span></div><p><b>'+escapeHtml(ship.title||"Your Ship")+'</b><br>'+escapeHtml(person.headline||"Ship Swap builder")+'<br><br>'+escapeHtml(req.message)+'</p><div class="team-request-actions"><button class="accept" data-review-request="'+req.id+'" data-review-status="accepted">Accept & add to crew</button><button data-review-request="'+req.id+'" data-review-status="rejected">Decline</button></div></article>';
+  }).join("");
+  section.hidden=false;
+}
+async function reviewInterestRequest(requestId,status){
+  const {error}=await supabaseClient.from("ship_interest_requests")
+    .update({status:status,updated_at:new Date().toISOString()})
+    .eq("id",requestId);
+  if(error){showToast("Could not update request: "+error.message);return;}
+  showToast(status==="accepted"?"Accepted. Crew membership is now active.":"Request declined.");
+  await loadTeamRequests();
+}
+
+
 function startEditProfile(){
   profile.completed=false;saveProfile();currentStep=0;renderStep();$("#stepContinue").hidden=false;showView("onboarding");
 }
