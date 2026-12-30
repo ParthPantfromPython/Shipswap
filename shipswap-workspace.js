@@ -22,7 +22,7 @@
   const pageNames=[
     ["dashboard","⌂","Dashboard"],["opportunities","✦","Opportunities"],["explore","⌕","Explore"],
     ["match","✧","Skill matches"],["people","♧","People"],["skillswap","⇄","SkillSwap"],
-    ["my-ships","⚓","My Ships"],["messages","▤","Messages"],["profile","◉","Profile"],
+    ["my-ships","⚓","My Ships"],["saved","♡","Saved Ships"],["requests","✉","Requests"],["messages","▤","Messages"],["profile","◉","Profile"],
     ["notifications","♢","Notifications"],["settings","⚙","Settings"]
   ];
   const scoreShip=(ship)=>{
@@ -118,6 +118,8 @@
     if(state.page==="people")return peoplePage();
     if(state.page==="skillswap")return skillSwapPage();
     if(state.page==="my-ships")return myShipsPage();
+    if(state.page==="saved")return savedPage();
+    if(state.page==="requests")return requestsPage();
     if(state.page==="messages")return messagesPage();
     if(state.page==="profile")return profilePage();
     if(state.page==="notifications")return notificationsPage();
@@ -131,11 +133,11 @@
     const received=state.requests.filter(r=>r.user_id!==state.uid&&owned.some(s=>s.id===r.ship_id)&&r.status==="pending");
     const completion=profileCompletion();
     const picks=liveShips().filter(s=>!mine(s)).map(s=>({s,score:scoreShip(s).score})).sort((a,b)=>b.score-a.score).slice(0,3);
-    return '<section class="ws-welcome"><div><p class="ws-kicker">GOOD TO HAVE YOU ABOARD</p><h2>Welcome, '+esc(name.split(/\s+/)[0])+' <span>✦</span></h2><p>Your skills, interests and ideas all have a place here. Start with one small contribution.</p><div class="ws-welcome-actions"><button class="ws-button ws-button-light" data-ws-page="opportunities">Find a Ship ↗</button><button class="ws-text-link" data-ws-action="create-ship">I have an idea to share</button></div></div><div class="ws-welcome-art" aria-hidden="true"><div class="ws-orbit ws-orbit-one"></div><div class="ws-orbit ws-orbit-two"></div><div class="ws-boat">⚓</div><span class="ws-art-star star-a">✦</span><span class="ws-art-star star-b">✳</span></div></section>',
+    return ['<section class="ws-welcome"><div><p class="ws-kicker">GOOD TO HAVE YOU ABOARD</p><h2>Welcome, '+esc(name.split(/\s+/)[0])+' <span>✦</span></h2><p>Your skills, interests and ideas all have a place here. Start with one small contribution.</p><div class="ws-welcome-actions"><button class="ws-button ws-button-light" data-ws-page="opportunities">Find a Ship ↗</button><button class="ws-text-link" data-ws-action="create-ship">I have an idea to share</button></div></div><div class="ws-welcome-art" aria-hidden="true"><div class="ws-orbit ws-orbit-one"></div><div class="ws-orbit ws-orbit-two"></div><div class="ws-boat">⚓</div><span class="ws-art-star star-a">✦</span><span class="ws-art-star star-b">✳</span></div></section>',
       '<div class="ws-stats-grid">'+stat(owned.length,"Ships you lead","⚓","blue")+stat(joined.length,"Crews you are part of","♧","pink")+stat(sent.length,"Requests sent","↗","violet")+stat(received.length,"Requests to review","✉","yellow")+'</div>',
       '<div class="ws-section-heading"><div><p class="ws-kicker">YOUR NEXT STEP</p><h2>Ships that may fit you</h2></div><button class="ws-text-link" data-ws-page="opportunities">See all opportunities ↗</button></div>',
       picks.length?'<div class="ws-card-grid">'+picks.map(x=>shipCard(x.s)).join("")+'</div>':'<div class="ws-empty"><span>✦</span><h3>Your crew starts with one idea.</h3><p>There are no public Ships to recommend yet. Create a Ship or check back as more builders join.</p><button class="ws-button ws-button-primary" data-ws-action="create-ship">Create your first Ship</button></div>',
-      '<div class="ws-dashboard-lower"><section class="ws-panel"><div class="ws-section-heading"><div><p class="ws-kicker">PROFILE PROGRESS</p><h2>Your Builder Profile</h2></div><strong>'+completion+'%</strong></div>'+progress(completion)+'<p>Keep your skills, interests and availability up to date so your crew matches make sense.</p><button class="ws-text-link" data-ws-page="profile">Update profile ↗</button></section><section class="ws-panel ws-panel-accent"><p class="ws-kicker">A SHARED COMMUNITY</p><h2>Same account. Same Ships. Same conversations.</h2><p>The GitHub website and Shipmates & Ideas connect to the same Ship Swap data.</p><a class="ws-text-link" href="https://id-preview--482e2033-264a-4586-aac8-e1f46e9dc5dc.lovable.app" target="_blank" rel="noopener noreferrer">Open the alternate workspace ↗</a></section></div>';
+      '<div class="ws-dashboard-lower"><section class="ws-panel"><div class="ws-section-heading"><div><p class="ws-kicker">PROFILE PROGRESS</p><h2>Your Builder Profile</h2></div><strong>'+completion+'%</strong></div>'+progress(completion)+'<p>Keep your skills, interests and availability up to date so your crew matches make sense.</p><button class="ws-text-link" data-ws-page="profile">Update profile ↗</button></section><section class="ws-panel ws-panel-accent"><p class="ws-kicker">A SHARED COMMUNITY</p><h2>Same account. Same Ships. Same conversations.</h2><p>The GitHub website and Shipmates & Ideas connect to the same Ship Swap data.</p><a class="ws-text-link" href="https://id-preview--482e2033-264a-4586-aac8-e1f46e9dc5dc.lovable.app" target="_blank" rel="noopener noreferrer">Open the alternate workspace ↗</a></section></div>'].join("");
   }
   function searchBox(placeholder){
     return '<label class="ws-search"><span>⌕</span><input type="search" data-ws-search placeholder="'+esc(placeholder)+'" value="'+esc(state.search)+'"></label>';
@@ -150,26 +152,26 @@
   function opportunitiesPage(){
     const ships=filterShips(liveShips().filter(s=>!mine(s))).map(s=>({s,score:scoreShip(s).score})).sort((a,b)=>b.score-a.score);
     const categories=[...new Set(liveShips().map(s=>s.category).filter(Boolean))].sort();
-    return '<section class="ws-page-intro"><div><p class="ws-kicker">FIND YOUR NEXT CREW</p><h2>Opportunities</h2><p>Explore real Ships, understand what the crew needs, and talk to the Team Head before asking to join.</p></div><span class="ws-count-pill">'+ships.length+' open Ships</span></section>',
+    return ['<section class="ws-page-intro"><div><p class="ws-kicker">FIND YOUR NEXT CREW</p><h2>Opportunities</h2><p>Explore real Ships, understand what the crew needs, and talk to the Team Head before asking to join.</p></div><span class="ws-count-pill">'+ships.length+' open Ships</span></section>',
       '<div class="ws-filter-row">'+searchBox("Search projects, roles or interests…")+'<select class="ws-select" data-ws-category><option value="">All categories</option>'+categories.map(c=>'<option '+(state.category===c?"selected":"")+'>'+esc(c)+'</option>').join("")+'</select><button class="ws-button ws-button-soft" data-ws-page="requests">My requests</button></div>',
       ships.length?'<div class="ws-card-grid">'+ships.map(x=>shipCard(x.s)).join("")+'</div>':'<div class="ws-empty"><span>⌕</span><h3>No matching Ships yet</h3><p>Try another search or create a Ship of your own.</p><button class="ws-button ws-button-primary" data-ws-action="create-ship">Create a Ship</button></div>',
-      '<div class="ws-footnote">All listings shown here are real Ships from member accounts. Example concepts on the public landing page are clearly labelled as examples.</div>';
+      '<div class="ws-footnote">All listings shown here are real Ships from member accounts. Example concepts on the public landing page are clearly labelled as examples.</div>'].join("");
   }
   function explorePage(){
     const ships=filterShips(state.ships);
-    return '<section class="ws-page-intro"><div><p class="ws-kicker">OPEN WATERS</p><h2>Explore Ships</h2><p>Browse real member projects at every stage, from first idea to launch.</p></div><span class="ws-count-pill">'+ships.length+' projects</span></section><div class="ws-filter-row">'+searchBox("Search real Ships…")+'</div>',
-      ships.length?'<div class="ws-card-grid">'+ships.map(s=>shipCard(s)).join("")+'</div>':'<div class="ws-empty"><span>⚓</span><h3>The harbor is quiet for now</h3><p>When members publish public Ships, they will appear here.</p></div>';
+    return ['<section class="ws-page-intro"><div><p class="ws-kicker">OPEN WATERS</p><h2>Explore Ships</h2><p>Browse real member projects at every stage, from first idea to launch.</p></div><span class="ws-count-pill">'+ships.length+' projects</span></section><div class="ws-filter-row">'+searchBox("Search real Ships…")+'</div>',
+      ships.length?'<div class="ws-card-grid">'+ships.map(s=>shipCard(s)).join("")+'</div>':'<div class="ws-empty"><span>⚓</span><h3>The harbor is quiet for now</h3><p>When members publish public Ships, they will appear here.</p></div>'].join("");
   }
   function matchPage(){
     const picks=liveShips().filter(s=>!mine(s)).map(s=>({ship:s,...scoreShip(s)})).sort((a,b)=>b.score-a.score);
-    return '<section class="ws-page-intro"><div><p class="ws-kicker">COMPLEMENTARY SKILLS, NOT POPULARITY</p><h2>Your skill matches</h2><p>These transparent suggestions compare your listed skills and interests with real project needs. They are skill-based recommendations, not a human-reviewed or AI guarantee.</p></div></section>',
-      picks.length?'<div class="ws-match-list">'+picks.map(x=>'<article class="ws-match-card"><div><span class="ws-match-percent">'+x.score+'% fit</span><h3>'+esc(x.ship.title)+'</h3><p>'+esc(x.ship.tagline||x.ship.description||"A project looking for its crew.")+'</p><small>'+esc(x.hits.length?("Possible skill fit: "+x.hits.join(", ")):"A chance to learn a new skill and explore a shared interest.")+'</small></div><button class="ws-button ws-button-primary" data-ws-open-ship="'+esc(x.ship.id)+'">Explore Ship ↗</button></article>').join("")+'</div>':'<div class="ws-empty"><span>✧</span><h3>No matches yet</h3><p>Add more skills and interests to your profile or check back when new Ships arrive.</p><button class="ws-button ws-button-primary" data-ws-page="profile">Update skills</button></div>';
+    return ['<section class="ws-page-intro"><div><p class="ws-kicker">COMPLEMENTARY SKILLS, NOT POPULARITY</p><h2>Your skill matches</h2><p>These transparent suggestions compare your listed skills and interests with real project needs. They are skill-based recommendations, not a human-reviewed or AI guarantee.</p></div></section>',
+      picks.length?'<div class="ws-match-list">'+picks.map(x=>'<article class="ws-match-card"><div><span class="ws-match-percent">'+x.score+'% fit</span><h3>'+esc(x.ship.title)+'</h3><p>'+esc(x.ship.tagline||x.ship.description||"A project looking for its crew.")+'</p><small>'+esc(x.hits.length?("Possible skill fit: "+x.hits.join(", ")):"A chance to learn a new skill and explore a shared interest.")+'</small></div><button class="ws-button ws-button-primary" data-ws-open-ship="'+esc(x.ship.id)+'">Explore Ship ↗</button></article>').join("")+'</div>':'<div class="ws-empty"><span>✧</span><h3>No matches yet</h3><p>Add more skills and interests to your profile or check back when new Ships arrive.</p><button class="ws-button ws-button-primary" data-ws-page="profile">Update skills</button></div>'].join("");
   }
   function peoplePage(){
     const q=state.search.trim().toLowerCase();
     const people=state.people.filter(p=>p.id!==state.uid).filter(p=>{
       const names=(Array.isArray(p.skills)?p.skills.map(s=>s.name):[]).concat(p.interests||[],p.display_name||"",p.headline||"").join(" ").toLowerCase();
-      return !q||names.includes(q);
+      return [!q||names.includes(q)].join("");
     });
     return '<section class="ws-page-intro"><div><p class="ws-kicker">REAL MEMBERS ONLY</p><h2>Meet the people</h2><p>Find collaborators by interests and skills. We do not fill this directory with fictional user profiles.</p></div><span class="ws-count-pill">'+people.length+' members</span></section><div class="ws-filter-row">'+searchBox("Search people or skills…")+'</div>',
       people.length?'<div class="ws-people-grid">'+people.map(p=>'<article class="ws-person-card"><div class="ws-person-avatar">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"M").trim().charAt(0).toUpperCase()))+'</div><h3>'+esc(p.display_name||"Ship Swap member")+'</h3><p>'+esc(p.headline||((p.identities||[]).slice(0,2).join(" · ")||"Builder"))+'</p><div class="ws-chip-row">'+(Array.isArray(p.skills)?p.skills.slice(0,5).map(s=>'<span class="ws-chip">'+esc(s.name)+'</span>').join(""):"")+'</div><small>Interests: '+esc((p.interests||[]).slice(0,3).join(", ")||"Not listed")+'</small></article>').join("")+'</div>':'<div class="ws-empty"><span>♧</span><h3>No matching members yet</h3><p>Try a different search, or return as more people complete their profiles.</p></div>';
@@ -179,27 +181,32 @@
     const rows=state.people.filter(p=>p.id!==state.uid).map(p=>{
       const theirs=Array.isArray(p.skills)?p.skills:[];
       const offer=theirs.filter(s=>s.name&&!my.has(s.name.toLowerCase()));
-      return {p,offer};
+      return [{p,offer}].join("");
     }).filter(x=>x.offer.length).sort((a,b)=>b.offer.length-a.offer.length);
     return '<section class="ws-page-intro"><div><p class="ws-kicker">CONTRIBUTION IS THE CURRENCY</p><h2>SkillSwap</h2><p>Bring something you know, learn something new, and let the value flow both ways.</p></div></section>',
       rows.length?'<div class="ws-people-grid">'+rows.map(x=>'<article class="ws-person-card"><div class="ws-person-avatar">'+esc((x.p.display_name||"M").trim().charAt(0).toUpperCase())+'</div><h3>'+esc(x.p.display_name||"Member")+'</h3><p>'+esc(x.p.headline||"Ship Swap builder")+'</p><small>Could help you learn</small><div class="ws-chip-row">'+x.offer.slice(0,7).map(s=>'<span class="ws-chip ws-chip-pink">'+esc(s.name)+'</span>').join("")+'</div></article>').join("")+'</div>':'<div class="ws-empty"><span>⇄</span><h3>Complementary skills will show here</h3><p>As more members join and complete their profiles, we will suggest skills you could learn from each other.</p></div>';
   }
   function myShipsPage(){
     const list=myShips();
-    return '<section class="ws-page-intro"><div><p class="ws-kicker">YOUR PROJECT FLEET</p><h2>My Ships</h2><p>See the projects you lead and the crews you have joined.</p></div><button class="ws-button ws-button-primary" data-ws-action="create-ship">＋ Create a Ship</button></section>',
-      list.length?'<div class="ws-card-grid">'+list.map(s=>shipCard(s,{mine:true})).join("")+'</div>':'<div class="ws-empty"><span>⚓</span><h3>Your first Ship starts here</h3><p>Share an idea, set a goal, and invite people with skills that complement yours.</p><button class="ws-button ws-button-primary" data-ws-action="create-ship">Create your first Ship</button></div>';
+    return ['<section class="ws-page-intro"><div><p class="ws-kicker">YOUR PROJECT FLEET</p><h2>My Ships</h2><p>See the projects you lead and the crews you have joined.</p></div><button class="ws-button ws-button-primary" data-ws-action="create-ship">＋ Create a Ship</button></section>',
+      list.length?'<div class="ws-card-grid">'+list.map(s=>shipCard(s,{mine:true})).join("")+'</div>':'<div class="ws-empty"><span>⚓</span><h3>Your first Ship starts here</h3><p>Share an idea, set a goal, and invite people with skills that complement yours.</p><button class="ws-button ws-button-primary" data-ws-action="create-ship">Create your first Ship</button></div>'].join("");
+  }
+  function savedPage(){
+    const list=state.ships.filter(s=>state.saved.includes(s.id));
+    return '<section class="ws-page-intro"><div><p class="ws-kicker">KEEP YOUR SHORTLIST</p><h2>Saved Ships</h2><p>Projects you bookmarked to explore later.</p></div><span class="ws-count-pill">'+list.length+' saved</span></section>'+
+      (list.length?'<div class="ws-card-grid">'+list.map(s=>shipCard(s)).join("")+'</div>':'<div class="ws-empty"><span>♡</span><h3>No saved Ships yet</h3><p>Save projects from Opportunities or Explore and they will appear here.</p><button class="ws-button ws-button-primary" data-ws-page="explore">Explore Ships</button></div>');
   }
   function requestsPage(){
     const owned=state.ships.filter(mine).map(s=>s.id);
     const incoming=state.requests.filter(r=>owned.includes(r.ship_id)&&r.user_id!==state.uid);
     const outgoing=state.requests.filter(r=>r.user_id===state.uid);
     const list=state.requestTab==="incoming"?incoming:outgoing;
-    return '<section class="ws-page-intro"><div><p class="ws-kicker">A DELIBERATE WAY TO JOIN</p><h2>Interest requests</h2><p>Talk first, send interest, then wait for the Team Head to decide. Nobody is added automatically.</p></div></section><div class="ws-tabs"><button class="'+(state.requestTab==="incoming"?"active":"")+'" data-ws-tab="incoming">Requests to review ('+incoming.length+')</button><button class="'+(state.requestTab==="outgoing"?"active":"")+'" data-ws-tab="outgoing">Requests sent ('+outgoing.length+')</button></div>',
+    return ['<section class="ws-page-intro"><div><p class="ws-kicker">A DELIBERATE WAY TO JOIN</p><h2>Interest requests</h2><p>Talk first, send interest, then wait for the Team Head to decide. Nobody is added automatically.</p></div></section><div class="ws-tabs"><button class="'+(state.requestTab==="incoming"?"active":"")+'" data-ws-tab="incoming">Requests to review ('+incoming.length+')</button><button class="'+(state.requestTab==="outgoing"?"active":"")+'" data-ws-tab="outgoing">Requests sent ('+outgoing.length+')</button></div>',
       list.length?'<div class="ws-request-list">'+list.map(r=>{
         const ship=state.ships.find(s=>s.id===r.ship_id);
         const person=state.people.find(p=>p.id===r.user_id);
         return '<article class="ws-request-card"><div><p class="ws-kicker">'+(state.requestTab==="incoming"?"FROM "+esc(person&&person.display_name||"A member"):"TO "+esc(ship&&ship.title||"a Ship"))+'</p><h3>'+esc(ship&&ship.title||"Ship request")+'</h3><p>'+esc(r.message||r.contribution||"No note included.")+'</p><small>Role: '+esc(r.role||"Flexible contributor")+' · Status: '+esc(r.status||"pending")+'</small></div>'+(state.requestTab==="incoming"&&r.status==="pending"?'<div class="ws-request-actions"><button class="ws-button ws-button-primary" data-ws-action="respond" data-id="'+esc(r.id)+'" data-status="accepted">Accept</button><button class="ws-button ws-button-soft" data-ws-action="respond" data-id="'+esc(r.id)+'" data-status="declined">Decline</button></div>':"")+'</article>';
-      }).join("")+'</div>':'<div class="ws-empty"><span>✉</span><h3>No requests here yet</h3><p>New interest requests will appear here when someone wants to join a Ship you lead.</p></div>';
+      }).join("")+'</div>':'<div class="ws-empty"><span>✉</span><h3>No requests here yet</h3><p>New interest requests will appear here when someone wants to join a Ship you lead.</p></div>'].join("");
   }
   function messagesPage(){
     const selected=state.conversations.find(c=>c.id===state.activeConversation);
@@ -207,7 +214,7 @@
     const list=state.conversations.map(c=>{
       const ship=state.ships.find(s=>s.id===c.ship_id);
       const person=state.people.find(p=>p.id===counterpart(c));
-      return '<button class="ws-conversation '+(selected&&selected.id===c.id?"active":"")+'" data-ws-conversation="'+esc(c.id)+'"><b>'+esc(person&&person.display_name||"Ship Swap member")+'</b><small>'+esc(ship&&ship.title||"Ship conversation")+'</small></button>';
+      return ['<button class="ws-conversation '+(selected&&selected.id===c.id?"active":"")+'" data-ws-conversation="'+esc(c.id)+'"><b>'+esc(person&&person.display_name||"Ship Swap member")+'</b><small>'+esc(ship&&ship.title||"Ship conversation")+'</small></button>'].join("");
     }).join("");
     let thread='<div class="ws-empty"><span>▤</span><h3>Your conversations live here</h3><p>Open a Ship and choose “Talk to the Team Head” to start a conversation.</p></div>';
     if(selected){
@@ -220,8 +227,8 @@
     return '<section class="ws-page-intro"><div><p class="ws-kicker">PROOF OF WORK, NOT POPULARITY</p><h2>Your Builder Profile</h2><p>Keep your skills and interests up to date. Learning counts as a real starting point.</p></div><button class="ws-button ws-button-soft" data-ws-action="edit-onboarding">Edit full profile</button></section><form class="ws-panel ws-profile-form" data-ws-form="profile"><label>Display name<input name="display_name" maxlength="80" value="'+esc(p.display_name||"")+'" required></label><label>Headline<input name="headline" maxlength="120" value="'+esc(p.headline||"")+'" placeholder="A short introduction"></label><button class="ws-button ws-button-primary">Save profile</button></form><div class="ws-profile-grid"><section class="ws-panel"><h3>Identity</h3><div class="ws-chip-row">'+(p.identities||[]).map(x=>'<span class="ws-chip">'+esc(x)+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Skills</h3><div class="ws-chip-row">'+skillRows().map(x=>'<span class="ws-chip">'+esc(x.name)+' · '+esc(x.confidence||"Learning")+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Interests</h3><div class="ws-chip-row">'+(p.interests||[]).map(x=>'<span class="ws-chip ws-chip-pink">'+esc(x)+'</span>').join("")+'</div></section><section class="ws-panel"><h3>Your rhythm</h3><p>'+esc(p.availability||"Not added")+' · '+esc((p.times||[]).join(", ")||"Flexible")+' · '+esc(p.collab_style||"Not added")+'</p></section></div>';
   }
   function notificationsPage(){
-    return '<section class="ws-page-intro"><div><p class="ws-kicker">WHAT IS HAPPENING</p><h2>Notifications</h2><p>Updates about conversations, requests and crew activity.</p></div><button class="ws-button ws-button-soft" data-ws-action="mark-notifications">Mark all as read</button></section>',
-      state.notifications.length?'<div class="ws-notification-list">'+state.notifications.map(n=>'<article class="ws-notification '+(n.read?"":"unread")+'"><span>✦</span><div><b>'+esc(n.title)+'</b><p>'+esc(n.body||"")+'</p><small>'+esc(new Date(n.created_at).toLocaleString())+'</small></div></article>').join("")+'</div>':'<div class="ws-empty"><span>♢</span><h3>Nothing new</h3><p>Notifications will show up when your Ships and conversations get moving.</p></div>';
+    return ['<section class="ws-page-intro"><div><p class="ws-kicker">WHAT IS HAPPENING</p><h2>Notifications</h2><p>Updates about conversations, requests and crew activity.</p></div><button class="ws-button ws-button-soft" data-ws-action="mark-notifications">Mark all as read</button></section>',
+      state.notifications.length?'<div class="ws-notification-list">'+state.notifications.map(n=>'<article class="ws-notification '+(n.read?"":"unread")+'"><span>✦</span><div><b>'+esc(n.title)+'</b><p>'+esc(n.body||"")+'</p><small>'+esc(new Date(n.created_at).toLocaleString())+'</small></div></article>').join("")+'</div>':'<div class="ws-empty"><span>♢</span><h3>Nothing new</h3><p>Notifications will show up when your Ships and conversations get moving.</p></div>'].join("");
   }
   function settingsPage(){
     return '<section class="ws-page-intro"><div><p class="ws-kicker">YOUR ACCOUNT, YOUR CHOICES</p><h2>Settings & safety</h2><p>Ship Swap is designed for curious beginners and experienced makers, ages 10 and up.</p></div></section><div class="ws-settings-grid"><section class="ws-panel"><h3>Privacy basics</h3><ul><li>Do not add your home address, phone number, school, passwords or private contact details to your profile or Ship.</li><li>Keep project discussions kind, constructive and focused on the work.</li><li>Ask a parent or trusted adult for help with online accounts and collaboration, especially if you are under 13.</li></ul></section><section class="ws-panel"><h3>Shared Ship Swap account</h3><p>This GitHub Pages website and Shipmates & Ideas use the same member and project database. You may need to sign in again when switching between the two websites.</p><a class="ws-text-link" href="https://id-preview--482e2033-264a-4586-aac8-e1f46e9dc5dc.lovable.app" target="_blank" rel="noopener noreferrer">Open Shipmates & Ideas ↗</a></section><section class="ws-panel"><h3>Session</h3><p>Sign out of this browser when you are finished on a shared device.</p><button class="ws-button ws-button-soft" data-ws-action="signout">Sign out</button></section></div>';
@@ -340,8 +347,9 @@
       const notify=await db.rpc("create_notification",{p_user_id:other,p_type:"message",p_title:"New message",p_body:body.slice(0,100),p_link:"/messages"});
       if(notify.error)console.warn("Notification could not be sent:",notify.error.message);
     }
+    const returnShipId=state.activeShip&&state.activeShip.id;
     await loadMessages(conversationId);
-    if(document.getElementById("ws-modal")&&!document.getElementById("ws-modal").hidden&&state.activeShip)await openShip(state.activeShip.id);
+    if(returnShipId)await openShip(returnShipId);
   }
   async function sendInterest(form){
     const ship=state.activeShip;if(!ship)return;
