@@ -232,7 +232,7 @@ function myShipsPage(){
       '<div class="ws-my-work-stats">'+counts.map(x=>'<div><b>'+x.rows.length+'</b><span>'+x.label+'</span></div>').join("")+'</div>',
       '<div class="ws-my-work-columns">'+counts.map(group=>'<section class="ws-my-work-column"><div class="ws-my-work-head"><h3>'+group.label+'</h3><span>'+group.rows.length+'</span></div>'+(group.rows.length?group.rows.map(task=>{
         const ship=state.ships.find(s=>s.id===task.ship_id);
-        return '<article class="ws-my-work-card"><b>'+esc(task.title)+'</b><small>'+esc(ship&&ship.title||"Ship")+'</small><div><span>'+esc(group.label)+'</span><button type="button" class="ws-text-link" data-ws-open-ship="'+esc(task.ship_id)+'">Open workspace ↗</button></div></article>';
+        return '<article class="ws-my-work-card"><b>'+esc(task.title)+'</b><small>'+esc(ship&&ship.title||"Ship")+'</small><div class="ws-my-work-card-actions"><label class="ws-my-work-status-label">Status<select aria-label="Update task status" data-ws-mywork-status="'+esc(task.id)+'">'+groups.map(([id,name])=>'<option value="'+id+'" '+((task.status||"todo")===id?"selected":"")+'>'+name+'</option>').join("")+'</select></label><button type="button" class="ws-text-link" data-ws-open-ship="'+esc(task.ship_id)+'">Open workspace ↗</button></div></article>';
       }).join(""):'<p class="ws-empty-inline">No tasks in this column.</p>')+'</section>').join("")+'</div>',
       '<div class="ws-footnote">Your work list is built from the shared Ship tasks table. Only tasks assigned to your account appear here.</div>'
     ].join("");
@@ -367,7 +367,16 @@ function profilePage(){
     const roles=neededOf(ship).join("\n");
     return '<section class="ws-panel ws-ship-editor"><div class="ws-section-heading"><div><p class="ws-kicker">TEAM HEAD CONTROLS</p><h3>Manage this Ship</h3></div><span class="ws-owner-chip">Owner tools</span></div><form class="ws-ship-edit-form" data-ws-form="ship-update"><label>Ship name<input name="title" maxlength="80" required value="'+esc(ship.title)+'"></label><label>One-line direction<input name="tagline" maxlength="140" value="'+esc(ship.tagline||"")+'"></label><label>Project description<textarea name="description" minlength="20" maxlength="4000" required>'+esc(ship.description||ship.vision||"")+'</textarea></label><label>What has been built so far<textarea name="built_so_far" maxlength="2000" placeholder="Describe the prototype, research, designs or progress already made…">'+esc(ship.built_so_far||"")+'</textarea></label><div class="ws-form-grid"><label>Roadmap stage<select name="stage">'+stages.map(v=>'<option value="'+esc(v)+'" '+(String(ship.stage).toLowerCase()===v.toLowerCase()?"selected":"")+'>'+esc(v.charAt(0).toUpperCase()+v.slice(1))+'</option>').join("")+'</select></label><label>Progress (%)<input type="number" min="0" max="100" name="progress" value="'+Math.max(0,Math.min(100,Number(ship.progress)||0))+'"></label><label>Weekly commitment<select name="time_commitment">'+["1–3 hrs/week","3–7 hrs/week","7–15 hrs/week","15+ hrs/week","Flexible"].map(v=>'<option '+(ship.time_commitment===v?"selected":"")+'>'+v+'</option>').join("")+'</select></label><label>Crew target<input type="number" min="2" max="20" name="team_size_target" value="'+Math.max(2,Number(ship.team_size_target)||4)+'"></label></div><label>Roles needed (one per line)<textarea name="roles" placeholder="Frontend developer&#10;UI designer">'+esc(roles)+'</textarea></label><label>Interests (comma-separated)<input name="interests" value="'+esc((ship.interests||[]).join(", "))+'"></label><label class="ws-check-row"><input type="checkbox" name="looking_for_crew" '+(ship.looking_for_crew===false?"":"checked")+'> This Ship is currently looking for crew</label><button class="ws-button ws-button-primary">Save Ship changes ↗</button></form></section>';
   }
-async function openShip(shipId){
+function parseJournalEntry(value){
+    if(typeof value!=="string")return {body:String(value??""),author:"",at:""};
+    try{
+      const parsed=JSON.parse(value);
+      if(parsed&&parsed.kind==="journal"&&typeof parsed.body==="string")return {body:parsed.body,author:typeof parsed.author==="string"?parsed.author:"",at:typeof parsed.at==="string"?parsed.at:""};
+    }catch(_error){/* Older journal entries are plain text. */}
+    return {body:value,author:"",at:""};
+  }
+  function journalDate(value){if(!value)return "";const date=new Date(value);return Number.isNaN(date.getTime())?"":date.toLocaleString();}
+  async function openShip(shipId){
     const ship=state.ships.find(s=>s.id===shipId);
     if(!ship){toast("This Ship is no longer available.");return;}
     state.activeShip=ship;
@@ -394,7 +403,7 @@ async function openShip(shipId){
     const teamMarkup='<section class="ws-panel ws-ship-team"><div class="ws-section-heading"><div><p class="ws-kicker">THE PEOPLE ON THIS SHIP</p><h3>Crew roster</h3></div><span class="ws-count-pill">'+state.activeCrew.length+' / '+esc(ship.team_size_target||4)+' crew</span></div><div class="ws-crew-grid">'+(state.activeCrew.map(p=>'<div class="ws-crew-person"><span class="ws-crew-avatar">'+(p.avatar_url?'<img src="'+esc(p.avatar_url)+'" alt="">':esc((p.display_name||"M").charAt(0).toUpperCase()))+'</span><span><b>'+esc(p.display_name)+'</b><small>'+esc(p.is_owner?"Team Head":p.role||"Crew member")+'</small></span></div>').join("")||'<p class="ws-empty-inline">No crew members are listed yet.</p>')+'</div></section>';
     const board=member?taskBoardMarkup(tasks,state.activeCrew,own):"";
     const editor=own?shipManagementMarkup(ship):"";
-    const journalMarkup='<section class="ws-panel ws-ship-journal"><div class="ws-section-heading"><div><p class="ws-kicker">SHARED PROJECT LOG</p><h3>Ship journal</h3></div><span class="ws-count-pill">'+journal.length+' updates</span></div>'+(journal.length?'<div class="ws-journal-list">'+journal.slice(0,12).map(entry=>'<article class="ws-journal-entry"><span>✦</span><p>'+esc(entry)+'</p></article>').join("")+'</div>':'<p class="ws-empty-inline">The Team Head can post progress notes and decisions here. Updates are stored on the shared Ship record.</p>')+(own?'<form class="ws-journal-form" data-ws-form="ship-journal"><textarea name="entry" maxlength="800" required placeholder="Share a short progress update, decision or next milestone…"></textarea><button class="ws-button ws-button-primary">Post team update ↗</button></form>':"")+'</section>';
+    const journalMarkup='<section class="ws-panel ws-ship-journal"><div class="ws-section-heading"><div><p class="ws-kicker">SHARED PROJECT LOG</p><h3>Ship journal</h3></div><span class="ws-count-pill">'+journal.length+' updates</span></div>'+(journal.length?'<div class="ws-journal-list">'+journal.slice(0,20).map(entry=>{const item=parseJournalEntry(entry);return '<article class="ws-journal-entry"><span>✦</span><div><p>'+esc(item.body)+'</p>'+(item.author||item.at?'<small>'+esc(item.author||"Crew update")+(item.at?' · '+esc(journalDate(item.at)):"")+'</small>':"")+'</div></article>';}).join("")+'</div>':'<p class="ws-empty-inline">The Team Head can post progress notes and decisions here. Updates are stored on the shared Ship record.</p>')+(own?'<form class="ws-journal-form" data-ws-form="ship-journal"><textarea name="entry" maxlength="800" required placeholder="Share a short progress update, decision or next milestone…"></textarea><button class="ws-button ws-button-primary">Post team update ↗</button></form>':"")+'</section>';
     const conversation=conv&&!own?'<section class="ws-chat-box"><div class="ws-section-heading"><div><p class="ws-kicker">PRIVATE CONVERSATION</p><h3>Talk with the Team Head</h3></div><button class="ws-text-link" data-ws-action="refresh-messages">Refresh ↻</button></div><div class="ws-modal-messages">'+(messages.map(m=>'<div class="ws-message '+(m.sender_id===state.uid?"mine":"")+'">'+esc(m.body)+'<small>'+(m.sender_id===state.uid?"You":"Team Head")+'</small></div>').join("")||'<p class="ws-empty-inline">No messages yet.</p>')+'</div><form data-ws-form="modal-message"><textarea name="body" required maxlength="4000" placeholder="Write a thoughtful message…"></textarea><button class="ws-button ws-button-primary">Send message ↗</button></form></section>':"";
     const markup='<div class="ws-ship-control-room">'+
       '<div class="ws-ship-control-head"><div><p class="ws-kicker">'+esc(ship.category||"PROJECT")+' · '+(own?"YOUR SHIP":"COMMUNITY SHIP")+'</p><h2 id="detailTitle">'+esc(ship.title)+'</h2><p>'+esc(ship.tagline||ship.description||"A Ship in progress.")+'</p></div><span class="ws-ship-state">'+esc(ship.stage||"Idea")+'</span></div>'+
@@ -512,11 +521,16 @@ async function createTask(form){
     await refresh();await openShip(state.activeShip.id);
   }
   async function updateTask(id,patch){
-    if(!state.activeShip)return;
+    const task=(state.tasks||[]).find(t=>t.id===id)||(state.workTasks||[]).find(t=>t.id===id);
+    const shipId=state.activeShip&&state.activeShip.id||task&&task.ship_id;
+    if(!shipId){toast("Could not find the Ship for this task. Refresh and try again.");return;}
     if(patch.assignee_id&&!state.activeCrew.some(m=>m.user_id===patch.assignee_id)){toast("Tasks can only be assigned to this Ship's active crew.");return;}
-    const {error}=await db.from("ship_tasks").update({...patch,updated_at:new Date().toISOString()}).eq("id",id);
+    const {error}=await db.from("ship_tasks").update({...patch,updated_at:new Date().toISOString()}).eq("id",id).eq("ship_id",shipId).select("id").single();
     if(error){toast("Could not update this task: "+error.message);return;}
-    await refresh();await openShip(state.activeShip.id);
+    const wasInShip=!!state.activeShip;
+    await refresh();
+    if(wasInShip)await openShip(shipId);else setPage("my-work");
+    toast("Task updated.");
   }
   async function deleteTask(id){
     if(!state.activeShip||!mine(state.activeShip)){toast("Only the Team Head can remove tasks.");return;}
@@ -618,6 +632,7 @@ async function createTask(form){
     if(event.target.matches("[data-ws-category]")){state.category=event.target.value;render();}
     if(event.target.matches("[data-ws-stage]")){state.stageFilter=event.target.value;render();}
     if(event.target.matches("[data-ws-task-status]"))await updateTask(event.target.dataset.wsTaskStatus,{status:event.target.value});
+    if(event.target.matches("[data-ws-mywork-status]"))await updateTask(event.target.dataset.wsMyworkStatus,{status:event.target.value});
     if(event.target.matches("[data-ws-task-assignee]"))await updateTask(event.target.dataset.wsTaskAssignee,{assignee_id:event.target.value||null});
   });
   document.addEventListener("submit",async function(event){
